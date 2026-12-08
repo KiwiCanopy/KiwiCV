@@ -90,8 +90,28 @@ const SHAPE_TAGS = 'path|rect|circle|ellipse|line|polyline|polygon';
 
 /** `.706` and `0.706` are the same number; `7.54.54` and `7.54 0.54` the same pair. */
 function normalizeNumberList(value: string): string {
-  const tokens = value.match(/[a-zA-Z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g) ?? [];
-  return tokens.map((t) => (/^[a-zA-Z]$/.test(t) ? t : String(Number(t)))).join(' ');
+  const NUMBER = /^[\s,]*(-?\d*\.?\d+(?:e[-+]?\d+)?)/;
+  const FLAG = /^[\s,]*([01])/;
+  const tokens: string[] = [];
+  let rest = value;
+  let arcArg = -1;
+  // An arc's 4th and 5th arguments are one-character flags, so `0 012 5` is
+  // `0 0 1 2 5` — the compact form lucide ships from 1.8x.
+  while (rest.trim()) {
+    const command = /^[\s,]*([a-zA-Z])/.exec(rest);
+    if (command) {
+      tokens.push(command[1]);
+      arcArg = /^[aA]$/.test(command[1]) ? 0 : -1;
+      rest = rest.slice(command[0].length);
+      continue;
+    }
+    const match = (arcArg % 7 === 3 || arcArg % 7 === 4 ? FLAG : NUMBER).exec(rest);
+    if (!match) throw new Error(`unparseable path data at: ${rest.slice(0, 20)}`);
+    tokens.push(String(Number(match[1])));
+    if (arcArg >= 0) arcArg++;
+    rest = rest.slice(match[0].length);
+  }
+  return tokens.join(' ');
 }
 
 /**

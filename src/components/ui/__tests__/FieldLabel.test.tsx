@@ -12,9 +12,10 @@ import { axe } from 'vitest-axe';
 
 // `violations` alone hides rules that return `incomplete` — form-field-multiple-labels
 // is one, and it is exactly the rule this structure needs watched. `color-contrast`
-// is always incomplete here because jsdom computes no colours, so it is excluded
-// rather than allowed to mask the rest.
-const JSDOM_BLIND_RULES = new Set(['color-contrast']);
+// is always incomplete here because jsdom computes no colours, and
+// `label-content-name-mismatch` (axe-core 4.14+) because jsdom has no layout to
+// decide which text is visible — so both are excluded rather than allowed to mask the rest.
+const JSDOM_BLIND_RULES = new Set(['color-contrast', 'label-content-name-mismatch']);
 
 async function expectNoAxeFindings(container: HTMLElement) {
   const results = await axe(container);

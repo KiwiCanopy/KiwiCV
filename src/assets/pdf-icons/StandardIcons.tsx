@@ -157,7 +157,7 @@ export const StandardIcons: Record<string, (color: string) => React.ReactNode> =
   link: (color) => (
     <>
       <path
-        d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+        d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"
         fill="none"
         stroke={color}
         strokeWidth="2"
@@ -165,7 +165,15 @@ export const StandardIcons: Record<string, (color: string) => React.ReactNode> =
         strokeLinejoin="round"
       />
       <path
-        d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+        d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"
+        fill="none"
+        stroke={color}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="m9 15 6-6"
         fill="none"
         stroke={color}
         strokeWidth="2"

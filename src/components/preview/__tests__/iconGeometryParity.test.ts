@@ -96,7 +96,7 @@ function normalizeNumberList(value: string): string {
   let rest = value;
   let arcArg = -1;
   // An arc's 4th and 5th arguments are one-character flags, so `0 012 5` is
-  // `0 0 12 5` — the compact form lucide ships from 1.8x.
+  // `0 0 1 2 5` — the compact form lucide ships from 1.8x.
   while (rest.trim()) {
     const command = /^[\s,]*([a-zA-Z])/.exec(rest);
     if (command) {
@@ -106,7 +106,7 @@ function normalizeNumberList(value: string): string {
       continue;
     }
     const match = (arcArg % 7 === 3 || arcArg % 7 === 4 ? FLAG : NUMBER).exec(rest);
-    if (!match) break;
+    if (!match) throw new Error(`unparseable path data at: ${rest.slice(0, 20)}`);
     tokens.push(String(Number(match[1])));
     if (arcArg >= 0) arcArg++;
     rest = rest.slice(match[0].length);

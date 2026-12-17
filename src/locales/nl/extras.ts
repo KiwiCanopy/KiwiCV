@@ -82,7 +82,7 @@ export const extras: Translations['extras'] = {
     pdf_guide: {
       font_size: 'Lettergrootte',
       font_size_desc:
-        'Pas de lettergrootte aan in het tabblad Ontwerp om de ruimte te optimaliseren.',
+        'Pas de lettergrootte aan in het tabblad Vormgeving om de ruimte te optimaliseren.',
       intro:
         'PDF-rendering is complex. Experimenteer met de volgende functies tot je document aan je wensen voldoet:',
       rearrange_sections: 'Herschikken',

@@ -145,7 +145,7 @@ export const editor: Translations['editor'] = {
     website: 'Website',
   },
   hints: {
-    change_in_design_tab: 'Kolom wijzigen in het tabblad Ontwerp',
+    change_in_design_tab: 'Kolom wijzigen in het tabblad Vormgeving',
     leave_empty_for_present: 'Leeg laten voor lopende invoer.',
     main_column_only:
       'In lay-outs met 2 kolommen alleen weergegeven als de desbetreffende sectie in de hoofdkolom staat.',
@@ -271,7 +271,7 @@ export const editor: Translations['editor'] = {
     help_settings:
       'Dit stelt de taal in voor automatisch gegenereerde koppen, datums en opmaak in de gegenereerde CV.',
     template_switched:
-      'Sjabloon gewijzigd in ‘{{template}}’. Je kunt een ander kiezen in het tabblad Ontwerp.',
+      'Sjabloon gewijzigd in “{{template}}”. Je kunt een ander kiezen in het tabblad Vormgeving.',
     title: 'Taal',
   },
   sections: {

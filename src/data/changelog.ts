@@ -25,6 +25,12 @@ function compareSemver(a: string, b: string): number {
 
 const allChangelogs: ChangelogEntry[] = [
   {
+    version: '5.4.0',
+    date: '2026-12-17',
+    id: 'v_005_004_000',
+    highlights: [{ id: 'japanese_applications' }],
+  },
+  {
     version: '5.3.1',
     date: '2026-11-12',
     id: 'v_005_003_001',

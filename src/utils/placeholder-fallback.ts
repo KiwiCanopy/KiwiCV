@@ -1,5 +1,5 @@
 import { type LocaleCode, locales } from '@/locales';
-import { type ResumeData } from '@/types/resume';
+import { type ResumeData, createDefaultJapaneseForm } from '@/types/resume';
 import { ALL_SECTION_KEYS } from '@/utils/layout/constants';
 import {
   getDefaultTwoColumnLayout,
@@ -79,12 +79,24 @@ export const isResumeEmpty = (data: ResumeData): boolean => {
     }
   }
 
+  // Nor is one holding only the Japanese form's own answers.
+  if (Object.values(data.japaneseForm ?? {}).some((value) => filled(value))) return false;
+
   // A résumé holding only custom sections is not empty either.
   for (const section of data.customSections ?? []) {
     if (visibleCustomSectionItems(section, hiddenIds, hiddenSections).length > 0) return false;
   }
 
   return true;
+};
+
+/** Printed by the Japanese themes alone, so it is Japanese in every language. */
+const JAPANESE_FORM_SAMPLE: Partial<ResumeData['japaneseForm']> = {
+  nameKana: 'やまだ たろう',
+  birthDate: '1994-04-12',
+  motivation:
+    '貴社の開発方針に共感し、志望いたしました。これまでの経験を活かし、サービスの成長に貢献したいと考えております。',
+  requests: '貴社規定に従います。',
 };
 
 /**
@@ -135,6 +147,7 @@ export const generateJSONWithPlaceholders = (
 
   return {
     ...data,
+    japaneseForm: { ...createDefaultJapaneseForm(), ...JAPANESE_FORM_SAMPLE },
     customSections: (data.customSections ?? []).map((section) => ({
       ...section,
       items: visibleCustomSectionItems(section, hiddenIds, hiddenSections),

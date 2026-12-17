@@ -4,7 +4,6 @@ import { NO_SIGNATURE } from '@/components/preview/themes/shared/signature';
 import { getThemeTranslations } from '@/components/preview/themes/shared/translations';
 import { getTypstFooterParts } from '@/components/preview/themes/shared/typstFooter';
 import { useResumeStore } from '@/store/resume/useResumeStore';
-import { FOOTER_THEMES } from '@/test/footerThemes';
 import { buildSingleItemResume } from '@/test/singleItemResume';
 import { initialResumeState } from '@/types/resume';
 import type { ResumeData } from '@/types/resume';
@@ -131,8 +130,8 @@ describe('footerDate survives an export/import round trip', () => {
  *
  * ⚠️ It was **nine** of twelve until elegant, plain and plain2 were given a
  * footer; they emitted none while the design panel offered the toggle on every
- * theme. The pin is `FOOTER_THEMES` now rather than a literal, because the two
- * are the same list and one of them was about to go stale.
+ * theme. The pin is every theme: a Japanese form has no
+ * footer but prints the same date at its head.
  */
 describe('every theme that has a footer date honours the setting', () => {
   const serialize = (themeId: ThemeId, footerDate: string): string => {
@@ -145,8 +144,8 @@ describe('every theme that has a footer date honours the setting', () => {
     (id) => serialize(id, 'auto') !== serialize(id, 'none'),
   );
 
-  it('every theme with a footer emits a footer date', () => {
-    expect([...withFooterDate].sort()).toEqual([...FOOTER_THEMES].sort());
+  it('every theme prints the date: in its footer, or at the head of a Japanese form', () => {
+    expect([...withFooterDate].sort()).toEqual([...ALL_THEME_IDS].sort());
   });
 
   it.each(withFooterDate)('%s prints a free-text label verbatim', (themeId) => {

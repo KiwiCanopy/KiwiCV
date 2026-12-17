@@ -159,6 +159,22 @@ export const editor: Translations['editor'] = {
   },
   import_warnings_passthrough: 'Datos adicionales en tu archivo',
   import_warnings_title: 'Advertencias de importación',
+  japanese_form: {
+    address_kana: 'Dirección en kana',
+    birth_date: 'Fecha de nacimiento',
+    contact_address: 'Segunda dirección de contacto',
+    contact_phone: 'Teléfono de la segunda dirección',
+    contact_postal_code: 'Código postal de la segunda dirección',
+    gender: 'Género (opcional)',
+    gender_female: 'Femenino',
+    gender_male: 'Masculino',
+    hint: 'Solo las plantillas japonesas muestran estos datos. Los campos vacíos se omiten y nada de esto se envía a la IA ni a un repositorio público de GitHub.',
+    motivation: 'Motivación y puntos fuertes',
+    name_kana: 'Nombre en kana',
+    requests: 'Peticiones a la empresa',
+    self_promotion: 'Sobre mí',
+    title: 'Datos para candidaturas japonesas',
+  },
   modules: {
     awards: {
       add_first: 'Añade tu primer premio para mostrar tu reconocimiento',

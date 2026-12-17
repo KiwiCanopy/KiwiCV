@@ -4,11 +4,14 @@ export const themes: Translations['themes'] = {
   names: {
     elegant: 'Елегантний',
     foggy: 'Фоггі',
+    japanese_set: 'Японський комплект документів',
     javascript: 'ДжаваСкрипт',
     lunar: 'Лунар',
     misty: 'Місті',
     plain: 'Простий',
     plain2: 'Простий 2',
+    rirekisho: 'Rirekisho',
+    shokumu_keirekisho: 'Shokumu Keirekisho',
     skyline: 'Скайлайн',
     soft: 'М’який',
     stackoverflow: 'Стек Оверфлоу',
@@ -25,6 +28,9 @@ export const themes: Translations['themes'] = {
       pink: 'Рожевий',
       purple: 'Фіолетовий',
       sunset: 'Захід сонця',
+    },
+    japanese_set: {
+      default: 'За замовчуванням',
     },
     javascript: {
       dark: 'Темний',
@@ -50,6 +56,12 @@ export const themes: Translations['themes'] = {
       default: 'За замовчуванням',
     },
     plain2: {
+      default: 'За замовчуванням',
+    },
+    rirekisho: {
+      default: 'За замовчуванням',
+    },
+    shokumu_keirekisho: {
       default: 'За замовчуванням',
     },
     skyline: {

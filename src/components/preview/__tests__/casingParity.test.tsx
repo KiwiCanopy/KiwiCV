@@ -12,6 +12,7 @@ import {
   getBoundFormatters,
 } from '@/components/preview/themes/shared/translations';
 import { TYPST_CV_UPPER } from '@/components/preview/themes/shared/typstUtils';
+import { rendersEverySection } from '@/test/formThemes';
 import { buildSingleItemResume } from '@/test/singleItemResume';
 import { PLACEMENT_RUNS, type Placement, applyPlacement } from '@/test/themePlacements';
 import { initTypstCompiler, mapIcons, queryDocument } from '@/test/typstCompile';
@@ -215,7 +216,10 @@ describe('the preview and the export agree about what is uppercased', () => {
     expect(all).toEqual(KNOWN_MISMATCHES);
   });
 
-  it.each(PLACEMENT_RUNS)('%s (%s) compares most of what it renders', (id, placement) => {
-    expect(outcomes.get(`${id}:${placement}`)?.compared).toBeGreaterThanOrEqual(20);
-  });
+  it.each(PLACEMENT_RUNS.filter(([id]) => rendersEverySection(id)))(
+    '%s (%s) compares most of what it renders',
+    (id, placement) => {
+      expect(outcomes.get(`${id}:${placement}`)?.compared).toBeGreaterThanOrEqual(20);
+    },
+  );
 });

@@ -1,4 +1,5 @@
-import { type AddressFieldKey, type ResumeData } from '@/types/resume';
+import { isJapaneseForm, resolveThemeId } from '@/components/preview/themeIds';
+import { type AddressFieldKey, type ResumeData, createDefaultJapaneseForm } from '@/types/resume';
 import { customSectionToken } from '@/utils/layout/customSections';
 import { toResumeJson } from '@/utils/passthrough';
 import {
@@ -44,7 +45,13 @@ export const getFilteredResumeData = (
   // The cover letter is dropped entirely: it targets a specific company and
   // carries recipient PII, so it has no place in a publicly hostable export.
   // Pass-through is dropped too: blocks KiwiCV does not model stay out of public JSON.
-  const { coverLetter: _coverLetter, passthrough: _passthrough, ...publicResume } = cleanResume;
+  // `japaneseForm` holds a birth date and a gender, so it is dropped as well.
+  const {
+    coverLetter: _coverLetter,
+    japaneseForm: _japaneseForm,
+    passthrough: _passthrough,
+    ...publicResume
+  } = cleanResume;
 
   const hiddenIds = resume.meta?.content?.hiddenIds || [];
   const hiddenSections = resume.meta?.content?.hiddenSections || [];
@@ -83,6 +90,18 @@ export const getFilteredResumeData = (
   };
 
   return stripInternalFields(reducedResumeData) as Record<string, unknown>;
+};
+
+/**
+ * The CV to render for pages anyone can read: without the Japanese form details
+ * (birth date, gender, a second address), as `reduced` JSON has none. Returns
+ * the same object when nothing it prints would change.
+ */
+export const withoutJapaneseForm = (resume: ResumeData): ResumeData => {
+  const isPrinted =
+    isJapaneseForm(resolveThemeId(resume.meta.theme.name)) &&
+    Object.values(resume.japaneseForm ?? {}).some((value) => value.trim());
+  return isPrinted ? { ...resume, japaneseForm: createDefaultJapaneseForm() } : resume;
 };
 
 /**

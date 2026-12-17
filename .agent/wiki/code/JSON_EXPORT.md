@@ -36,8 +36,8 @@ Two deliberate exceptions. The **GitHub** backup writes the full store only when
 `repos.get` confirms the repo is private and not published by Pages; any other repo
 gets the `reduced` tier, because git history outlives any later removal (DECISIONS.md 2026-10-05). The public backup is that tier plus the design (`meta`
 without `hiddenIds`, `getPublicBackupData`), so restoring from it brings back what the CV
-showed, in its look — no hidden entries, cover letter or pass-through blocks. A `full`
-export there also pushes its PDF without the cover letter. The **migration backup** (`migration-backup.ts`)
+showed, in its look — no hidden entries, cover letter, Japanese form details or pass-through blocks. A `full`
+export there also pushes its PDF without the cover letter, and its PDF and HTML without the Japanese form details. The **migration backup** (`migration-backup.ts`)
 dumps the raw stored store, nested `passthrough` and all: it is a rescue copy, and
 `collectPassthrough` reads the nested form back on import.
 
@@ -69,11 +69,12 @@ More than "internal metadata". In order (`getFilteredResumeData`):
    public JSON; `standard` and `full` keep them at the top level,
    since third-party parsers and restores are their audience.
 3. **`coverLetter`, entirely**. Deliberate: a letter targets one company and carries recipient PII, so it has no place in a publicly hostable export. `standard` and `full` keep it.
-4. **Every hidden item and every entry of a hidden section**: the twelve hideable array sections, **plus** `basics.profiles`, which is filtered separately because it is nested under `basics`. The test is the renderers' own `isVisible` (`src/utils/visibility.ts`): the section in `meta.content.hiddenSections`, or the item's hash in `hiddenIds`. The export once kept its own copy that ignored `hiddenSections`, so a hidden built-in section stayed in public JSON.
-5. **`basics.image`**, blanked to `''` when the photo is hidden — `isImageVisible`, i.e. `basics:image` in `hiddenIds`, the one store for it. A legacy `basics.imageVisible: false` becomes `basics:image` on import or store migration, so the export reads nothing else.
-6. **Address parts the CV does not print**: with a custom `addressSchema`, the `location` fields it does not declare are blanked — except `city` and `countryCode` while the footer prints them (`shownLocationFields`, pinned against `formatFullAddress` and `getTypstFooterParts`).
-7. **`projects[]` / `privateProjects[]` `roles` and `keywords`** — imported-only: no theme renders them and the editor cannot show them.
-8. **Internal fields**, recursively: `visible`, `imageVisible`, `_vId`, `_imageVId` (`stripInternalFields`).
+4. **`japaneseForm`, entirely**: birth date, gender and a second address. A restore from a public backup loses them.
+5. **Every hidden item and every entry of a hidden section**: the twelve hideable array sections, **plus** `basics.profiles`, which is filtered separately because it is nested under `basics`. The test is the renderers' own `isVisible` (`src/utils/visibility.ts`): the section in `meta.content.hiddenSections`, or the item's hash in `hiddenIds`. The export once kept its own copy that ignored `hiddenSections`, so a hidden built-in section stayed in public JSON.
+6. **`basics.image`**, blanked to `''` when the photo is hidden — `isImageVisible`, i.e. `basics:image` in `hiddenIds`, the one store for it. A legacy `basics.imageVisible: false` becomes `basics:image` on import or store migration, so the export reads nothing else.
+7. **Address parts the CV does not print**: with a custom `addressSchema`, the `location` fields it does not declare are blanked — except `city` and `countryCode` while the footer prints them (`shownLocationFields`, pinned against `formatFullAddress` and `getTypstFooterParts`).
+8. **`projects[]` / `privateProjects[]` `roles` and `keywords`** — imported-only: no theme renders them and the editor cannot show them.
+9. **Internal fields**, recursively: `visible`, `imageVisible`, `_vId`, `_imageVId` (`stripInternalFields`).
 
 > **This tier is what a public GitHub repo receives** (`githubSync.ts`), so it **fails closed**: `reducedExportPublic.test.ts` snapshots every key path `getPublicBackupData` emits — item fields and `meta` included, every optional theme param filled — and a new one fails the test until someone decides whether the CV shows it.
 

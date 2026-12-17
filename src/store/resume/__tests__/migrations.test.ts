@@ -1,5 +1,5 @@
 import { migrateResumeStore } from '@/store/resume/migrations';
-import { createDefaultCoverLetter } from '@/types/resume';
+import { createDefaultCoverLetter, createDefaultJapaneseForm } from '@/types/resume';
 import { describe, expect, it } from 'vitest';
 
 describe('migrateResumeStore', () => {
@@ -134,7 +134,10 @@ describe('migrateResumeStore', () => {
       const migrated = migrateResumeStore({ resume: structuredClone(resume) }, 7) as {
         resume: unknown;
       };
-      expect(migrated.resume).toEqual(resume);
+      expect(migrated.resume).toEqual({
+        ...resume,
+        japaneseForm: createDefaultJapaneseForm(),
+      });
     });
   });
 
@@ -170,7 +173,10 @@ describe('migrateResumeStore', () => {
       const migrated = migrateResumeStore({ resume: structuredClone(resume) }, 8) as {
         resume: unknown;
       };
-      expect(migrated.resume).toEqual(resume);
+      expect(migrated.resume).toEqual({
+        ...resume,
+        japaneseForm: createDefaultJapaneseForm(),
+      });
     });
   });
 
@@ -256,6 +262,32 @@ describe('migrateResumeStore', () => {
     it('is a no-op at the current version (10)', () => {
       const migrated = migrateResumeStore(store(), 10) as Migrated;
       expect(migrated.ai.suggestions['item:basics']).toHaveProperty('isOriginalActive');
+    });
+  });
+
+  describe('version <= 10: japaneseForm', () => {
+    type Migrated = {
+      resume: { japaneseForm: Record<string, string>; passthrough?: Record<string, unknown> };
+    };
+
+    it('fills the block for a store several versions behind', () => {
+      const migrated = migrateResumeStore({ resume: { basics: {} } }, 4) as Migrated;
+      expect(migrated.resume.japaneseForm).toEqual(createDefaultJapaneseForm());
+    });
+
+    it('lifts a copy held in pass-through and leaves the other blocks there', () => {
+      const migrated = migrateResumeStore(
+        {
+          resume: {
+            basics: {},
+            passthrough: { japaneseForm: { nameKana: 'やまだ' }, other: 1 },
+          },
+        },
+        10,
+      ) as Migrated;
+      expect(migrated.resume.japaneseForm.nameKana).toBe('やまだ');
+      expect(migrated.resume.japaneseForm.birthDate).toBe('');
+      expect(migrated.resume.passthrough).toEqual({ other: 1 });
     });
   });
 });

@@ -5,6 +5,7 @@ import { ThemeRegistry } from '@/components/preview/ThemeRegistry';
 import { SERIALIZERS } from '@/components/preview/ThemeSerializers';
 import { ALL_THEME_IDS, type ThemeId } from '@/components/preview/themeIds';
 import { NO_SIGNATURE } from '@/components/preview/themes/shared/signature';
+import { SECTION_THEMES } from '@/test/formThemes';
 import { buildSingleItemResume } from '@/test/singleItemResume';
 import type { ResumeData } from '@/types/resume';
 import { createEmptyItem } from '@/utils/items';
@@ -264,7 +265,7 @@ describe('neither renderer throws on a malformed array field', () => {
    * `not.toThrow()` here. `buildSingleItemResume` gives `work[0].highlights`
    * exactly one entry, so a theme that renders highlights at all must show it.
    */
-  it.each(ALL_THEME_IDS)('%s still renders a well-formed highlight', (themeId) => {
+  it.each(SECTION_THEMES)('%s still renders a well-formed highlight', (themeId) => {
     const data = withHighlights(themeId, ['A REAL HIGHLIGHT']);
     expect(data.work[0].highlights).toEqual(['A REAL HIGHLIGHT']);
     expect(html(themeId, data) + SERIALIZERS[themeId](data, NO_SIGNATURE)).toContain(

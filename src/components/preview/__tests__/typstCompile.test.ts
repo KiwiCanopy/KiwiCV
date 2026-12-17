@@ -1,10 +1,17 @@
 import { ThemeRegistry, paletteIconFills } from '@/components/preview/ThemeRegistry';
 import { SERIALIZERS } from '@/components/preview/ThemeSerializers';
-import { ALL_THEME_IDS, THEME_LAYOUTS, type ThemeId } from '@/components/preview/themeIds';
+import {
+  ALL_THEME_IDS,
+  THEME_LAYOUTS,
+  type ThemeId,
+  isJapaneseForm,
+} from '@/components/preview/themeIds';
 import { serializeIconsMap } from '@/components/preview/themes/shared/iconSerializer';
 import { NO_SIGNATURE } from '@/components/preview/themes/shared/signature';
 import { TYPST_FONTS, getTypstFontList } from '@/components/preview/themes/shared/typstUtils';
 import { themes } from '@/locales/en/themes';
+import { SECTION_THEMES } from '@/test/formThemes';
+import { buildJapaneseResume } from '@/test/japaneseResume';
 import { buildPlaceholderResume } from '@/test/placeholderResume';
 import { buildSingleItemResume } from '@/test/singleItemResume';
 import {
@@ -54,6 +61,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 type Scenario = {
   name: string;
   twoColumnOnly?: boolean;
+  japaneseFormOnly?: boolean;
   multiPaletteOnly?: boolean;
   // ⚠️ `ThemeId`, not `string`. `CASES` only ever supplies `ALL_THEME_IDS`
   // members, and the wider parameter was the whole reason the scenario below
@@ -176,6 +184,20 @@ const SCENARIOS: Scenario[] = [
     name: 'placeholder resume',
     build: buildPlaceholderResume,
   },
+  {
+    // Every form field filled, and enough employers for the tables to break.
+    name: 'filled Japanese application',
+    japaneseFormOnly: true,
+    build: (id) => {
+      const data = buildJapaneseResume(id, { jobs: 12 });
+      // A renamed heading is free text, so it must not reach Typst as markup.
+      data.meta.theme.params = {
+        ...data.meta.theme.params,
+        sectionLabels: { certificates: 'C# // [a *b*', education: '#x [', work: '$y' },
+      };
+      return data;
+    },
+  },
 ];
 
 const hasSecondPalette = (themeId: ThemeId) => (ThemeRegistry[themeId].palettes ?? []).length > 1;
@@ -184,6 +206,7 @@ const CASES = ALL_THEME_IDS.flatMap((themeId) =>
   SCENARIOS.filter(
     (scenario) =>
       (!scenario.twoColumnOnly || isTwoColumnTheme(themeId)) &&
+      (!scenario.japaneseFormOnly || isJapaneseForm(themeId)) &&
       (!scenario.multiPaletteOnly || hasSecondPalette(themeId)),
   ).map((scenario) => ({ themeId, scenario: scenario.name, build: scenario.build })),
 );
@@ -390,7 +413,7 @@ describe('manual page breaks', () => {
     return resume;
   };
 
-  it.each(ALL_THEME_IDS)('%s honours a break on each of the twelve sections', (themeId) => {
+  it.each(SECTION_THEMES)('%s honours a break on each of the twelve sections', (themeId) => {
     const unbroken = SERIALIZERS[themeId](buildSingleItemResume(themeId), NO_SIGNATURE);
 
     const ignored = ALL_SECTION_KEYS.filter(

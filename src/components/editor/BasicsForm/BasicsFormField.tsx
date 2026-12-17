@@ -9,6 +9,7 @@ interface BasicsFormFieldProps {
   name: string;
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  type?: 'text' | 'date';
   placeholder?: string;
   className?: string;
   prefix?: React.ReactNode;
@@ -20,6 +21,7 @@ export const BasicsFormField: React.FC<BasicsFormFieldProps> = ({
   name,
   value,
   onChange,
+  type,
   placeholder,
   className,
   prefix,
@@ -29,6 +31,7 @@ export const BasicsFormField: React.FC<BasicsFormFieldProps> = ({
     <Input
       label={label}
       name={name}
+      type={type}
       value={value}
       onChange={onChange}
       // Locked, the value is the pending proposal: trimming it would make "Keep

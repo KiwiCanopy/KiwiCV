@@ -27,6 +27,7 @@ export async function buildExportArtifacts({
   projectName,
   formats,
   signature: storedSignature,
+  withPlaceholders = true,
 }: BuildExportArtifactsParams): Promise<ExportArtifacts> {
   const backupFileName = projectName || getProjectFilename(resume);
   const folderName = getCleanProjectName(backupFileName) || 'Resume';
@@ -40,7 +41,7 @@ export async function buildExportArtifacts({
     }
 
     // Enrich data with placeholders if empty (the HTML export does the same via ResumeHTML)
-    const enrichedResume = enrichResumeWithPlaceholders(resume);
+    const enrichedResume = withPlaceholders ? enrichResumeWithPlaceholders(resume) : resume;
     const signature = signatureCompileInputs(storedSignature);
     const markup = serializer(enrichedResume, signature.ctx);
     if (!markup) {
@@ -56,7 +57,10 @@ export async function buildExportArtifacts({
     pdf = new Blob([pdfBytes as unknown as BlobPart], { type: 'application/pdf' });
   }
 
-  const html = formats?.html === false ? null : await generateThemedHTML(resume, folderName);
+  const html =
+    formats?.html === false
+      ? null
+      : await generateThemedHTML(resume, folderName, { withPlaceholders });
 
   return {
     folderName,

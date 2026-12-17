@@ -74,6 +74,10 @@ const THEME_FONTS = {
   javascript: 'JetBrains Mono',
   plain: 'Inter',
   plain2: 'Inter',
+  // Kana and kanji fall through to the reader's Japanese face under `lang`.
+  japanese_set: 'Inter',
+  rirekisho: 'Inter',
+  shokumu_keirekisho: 'Inter',
 } satisfies Record<ThemeId, ThemeFontFamily>;
 
 /**

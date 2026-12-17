@@ -158,6 +158,22 @@ export const editor: Translations['editor'] = {
   },
   import_warnings_passthrough: 'ファイル内の追加データ',
   import_warnings_title: 'インポートの警告',
+  japanese_form: {
+    address_kana: '住所（ふりがな）',
+    birth_date: '生年月日',
+    contact_address: '連絡先（現住所以外）',
+    contact_phone: '連絡先の電話番号',
+    contact_postal_code: '連絡先の郵便番号',
+    gender: '性別（任意）',
+    gender_female: '女',
+    gender_male: '男',
+    hint: '「履歴書」「職務経歴書」「応募書類セット」のテンプレートにのみ表示されます。空欄の項目は省略され、ここに入力した内容が AI や公開の GitHub リポジトリに送信されることはありません。',
+    motivation: '志望の動機、特技、アピールポイントなど',
+    name_kana: '氏名（ふりがな）',
+    requests: '本人希望記入欄',
+    self_promotion: '自己PR',
+    title: '履歴書・職務経歴書の記入項目',
+  },
   modules: {
     awards: {
       add_first: '最初の受賞歴を追加して、評価を示しましょう',

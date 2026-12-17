@@ -38,6 +38,9 @@ const SWEEP: Record<
   stackoverflow: { themed: [1290, 455, 225], classic: [815, 305, 185] },
   swiss_grid: { themed: [1310, 455, 240], classic: [815, 320, 185] },
   timeless: { themed: [1335, 485, 265], classic: [835, 335, 185] },
+  japanese_set: { themed: [815, 275, 140], classic: [535, 200, 115] },
+  rirekisho: { themed: [815, 275, 140], classic: [535, 200, 115] },
+  shokumu_keirekisho: { themed: [815, 275, 140], classic: [535, 200, 115] },
 };
 const SWEEP_SCALES = [0.8, 1.2, 1.5] as const;
 /** The table's four columns. */

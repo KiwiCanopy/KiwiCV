@@ -4,11 +4,14 @@ export const themes: Translations['themes'] = {
   names: {
     elegant: 'エレガント',
     foggy: 'フォギー',
+    japanese_set: '応募書類セット',
     javascript: 'ジャバスクリプト',
     lunar: 'ルナ',
     misty: 'ミスティー',
     plain: 'プレーン',
     plain2: 'プレーン 2',
+    rirekisho: '履歴書',
+    shokumu_keirekisho: '職務経歴書',
     skyline: 'スカイライン',
     soft: 'ソフト',
     stackoverflow: 'スタック・オーバーフロー',
@@ -25,6 +28,9 @@ export const themes: Translations['themes'] = {
       pink: 'ピンク',
       purple: 'パープル',
       sunset: 'サンセット',
+    },
+    japanese_set: {
+      default: 'デフォルト',
     },
     javascript: {
       dark: 'ダーク',
@@ -50,6 +56,12 @@ export const themes: Translations['themes'] = {
       default: 'デフォルト',
     },
     plain2: {
+      default: 'デフォルト',
+    },
+    rirekisho: {
+      default: 'デフォルト',
+    },
+    shokumu_keirekisho: {
       default: 'デフォルト',
     },
     skyline: {

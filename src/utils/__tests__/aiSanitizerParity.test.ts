@@ -187,6 +187,8 @@ const CV_WITH_BOTH_LOCATIONS = {
     draftedFor: 'a'.repeat(64),
     outdated: true,
   },
+  // Holds a birth date and a gender: the whole block stays in the browser.
+  japaneseForm: { birthDate: PASSTHROUGH_SENTINEL, motivation: PASSTHROUGH_SENTINEL },
   // Blocks another tool exported and KiwiCV does not model: never sent.
   passthrough: { kiwitalents: { salaryExpectation: PASSTHROUGH_SENTINEL } },
 };

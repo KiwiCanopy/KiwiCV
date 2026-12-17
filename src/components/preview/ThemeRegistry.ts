@@ -7,6 +7,11 @@ import {
 } from '@/components/preview/themeIds';
 import type { ThemePaletteIds } from '@/components/preview/themePaletteIds';
 import { ElegantHTML } from '@/components/preview/themes/oneColumn/elegant/ElegantHTML';
+import {
+  JapaneseSetHTML,
+  KeirekiHTML,
+  RirekishoHTML,
+} from '@/components/preview/themes/oneColumn/japanese/JapaneseHTML';
 import { JavaScriptHTML } from '@/components/preview/themes/oneColumn/javascript/JavaScriptHTML';
 import { Plain2HTML } from '@/components/preview/themes/oneColumn/plain2/Plain2HTML';
 import { PlainHTML } from '@/components/preview/themes/oneColumn/plain/PlainHTML';
@@ -462,6 +467,45 @@ export const ThemeRegistry: ThemeRegistryMap = {
     supportsImage: true,
     layout: 'two-column',
     previewImage: '/images/previews/misty.png',
+  },
+  japanese_set: {
+    id: 'japanese_set',
+    nameKey: 'themes.names.japanese_set',
+    author: 'Maikel Hajiabadi',
+    license: 'AGPL-3.0-only',
+    palettes: paletteMetas('japanese_set', {
+      default: '#000000',
+    }),
+    HTMLComponent: JapaneseSetHTML,
+    supportsImage: true,
+    layout: 'one-column',
+    previewImage: '/images/previews/japanese_set.png',
+  },
+  rirekisho: {
+    id: 'rirekisho',
+    nameKey: 'themes.names.rirekisho',
+    author: 'Maikel Hajiabadi',
+    license: 'AGPL-3.0-only',
+    palettes: paletteMetas('rirekisho', {
+      default: '#000000',
+    }),
+    HTMLComponent: RirekishoHTML,
+    supportsImage: true,
+    layout: 'one-column',
+    previewImage: '/images/previews/rirekisho.png',
+  },
+  shokumu_keirekisho: {
+    id: 'shokumu_keirekisho',
+    nameKey: 'themes.names.shokumu_keirekisho',
+    author: 'Maikel Hajiabadi',
+    license: 'AGPL-3.0-only',
+    palettes: paletteMetas('shokumu_keirekisho', {
+      default: '#000000',
+    }),
+    HTMLComponent: KeirekiHTML,
+    supportsImage: false,
+    layout: 'one-column',
+    previewImage: '/images/previews/shokumu_keirekisho.png',
   },
 };
 

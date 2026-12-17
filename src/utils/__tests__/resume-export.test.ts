@@ -61,12 +61,14 @@ describe('getFilteredResumeData — reduced export', () => {
   it('drops the cover letter and meta from the reduced export only', () => {
     const resume = structuredClone(initialResumeState);
     resume.coverLetter.enabled = true;
+    resume.japaneseForm.birthDate = '1994-04-12';
     resume.coverLetter.paragraphs = ['Dear hiring manager'];
 
     const reduced = getFilteredResumeData(resume, 'reduced');
     const standard = getFilteredResumeData(resume, 'standard') as ResumeData;
 
     expect(reduced).not.toHaveProperty('coverLetter');
+    expect(reduced).not.toHaveProperty('japaneseForm');
     expect(reduced).not.toHaveProperty('meta');
     expect(standard.coverLetter.paragraphs).toEqual(['Dear hiring manager']);
   });

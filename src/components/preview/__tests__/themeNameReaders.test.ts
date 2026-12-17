@@ -138,6 +138,7 @@ const LABEL_ONLY_READERS = [
   // decision is actually made. Extracting that block is what put the first two
   // files here; it is also what stopped there being three hand-copied chances
   // to omit the two-column normalisation.
+  'src/test/japaneseResume.ts',
   'src/test/placeholderResume.ts',
   'src/test/realExportResume.ts',
   'src/test/singleItemResume.ts',

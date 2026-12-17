@@ -323,6 +323,7 @@ const LEAKY_CV = {
     draftedFor: 'STRIPPED-draftedFor',
     outdated: 'STRIPPED-outdated',
   },
+  japaneseForm: { birthDate: 'STRIPPED-japaneseForm', motivation: 'STRIPPED-japaneseForm' },
   passthrough: { kiwitalents: { salaryExpectation: 'STRIPPED-passthrough' } },
   meta: { template: 'STRIPPED-meta' },
 };

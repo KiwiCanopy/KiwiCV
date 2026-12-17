@@ -1,6 +1,6 @@
 # Theme System
 
-> **Last Updated: 2026-11-12**
+> **Last Updated: 2026-12-17**
 
 ## Contents
 
@@ -8,6 +8,7 @@
 - [Directory Structure](#directory-structure)
 - [Theme Registries](#theme-registries)
 - [Shared Helpers (`themes/shared/`)](#shared-helpers-themesshared)
+- [Japanese Forms](#japanese-forms)
 - [Reference Implementations](#reference-implementations)
 - [Adding a Theme](#adding-a-theme)
 - [Core Principles](#core-principles)
@@ -35,13 +36,13 @@ and worker pipeline.
 Themes live in `src/components/preview/themes/`:
 
 - `oneColumn/` — single main column: `elegant`, `javascript`, `plain`, `plain2`,
-  `stackoverflow`, `timeless`.
+  `stackoverflow`, `timeless`, and `japanese/`, one folder behind three themes.
 - `twoColumn/` — main column + sidebar: `foggy`, `lunar`, `misty`, `skyline`,
   `soft`, `swiss-grid`.
 - `shared/` — cross-theme helpers, re-exported through `shared/index.ts` (and the
   backwards-compatible `themes/shared.ts` barrel).
 
-12 themes total (6 + 6).
+15 themes total (9 + 6), three of them [Japanese forms](#japanese-forms).
 
 ### Per-Theme Layout
 
@@ -235,7 +236,7 @@ with the theme's own volunteer design, main and side, in both outputs.
   and custom sections change with it.
 - The title is free user text and reaches Typst as a heading: every heading call
   must go through `escapeTypstString` (elegant did not, and a `"` broke the PDF).
-- Pinned by `customSectionRendering.test.ts` (12 themes × both columns × both
+- Pinned by `customSectionRendering.test.ts` (every theme but the rirekisho × both columns × both
   outputs, untitled fallback, hidden entry, no heart).
 
 **Dates (i18n-aware):**
@@ -358,6 +359,37 @@ CLI compile check, follow [PDF_ENGINE_TYPST.md](PDF_ENGINE_TYPST.md) and the
 ["PDF Rendering (Typst)" section of CONVENTIONS.md](CONVENTIONS.md) rather than
 duplicating them here.
 
+## Japanese Forms
+
+`japanese_set`, `rirekisho` (履歴書) and `shokumu_keirekisho` (職務経歴書) are one
+country's documents rather than styles. Employers usually ask for both, so the set
+is the rirekisho followed by the keirekisho on a new page; the single themes exist
+because some ask for one. There is no export switch: the theme is the choice.
+
+- **Offered by CV language, not app language.** `THEME_CV_LANGUAGE` and
+  `isThemeOffered` (`themeIds.ts`) gate the picker. The active theme always stays
+  listed, or a CV switched to another language could not see what it uses.
+- **One model, two renderers.** `helpers/shared/{rirekisho,keireki}.ts` turn a CV
+  into rows and text; the HTML sheet and the Typst module only lay them out. Put a
+  new rule in the model, never in one renderer.
+- **Compact by decision.** Tables hold exactly the rows a CV has and repeat their
+  header across pages; an empty optional box is not printed. The printed paper form
+  pads with blank rows for handwriting, which a PDF does not need.
+- **The rirekisho is a fixed inventory** — education, work, licences and the
+  personal fields. It ignores other sections, section order and page breaks; a renamed
+  label of those three is honoured. `src/test/formThemes.ts` holds the matching test exemptions; a sweep
+  that fails for it takes `SECTION_THEMES`, not an inline skip.
+- **No skill level as a bar or dots.** The rirekisho prints no skills. The
+  keirekisho prints a level as a word, and only when one is set.
+- **No signature footer.** The date stands at the head of the form.
+- **Western years only.** Era years (令和) must be used consistently across both
+  documents, so they need one setting over both, not a per-date choice.
+
+The item order follows the Ministry of Health, Labour and Welfare's 2021 sample
+form (<https://www.mhlw.go.jp/content/11600000/04.pdf>), which dropped commuting
+time, dependants and spouse. Do not add them back: the ministry removed them to
+prevent discrimination. Gender is optional there, and is here.
+
 ## Reference Implementations
 
 - **Two-column**: `src/components/preview/themes/twoColumn/foggy/` (primary).
@@ -390,7 +422,7 @@ Because a theme is now two coordinated outputs, the real steps are:
    ⚠️ The palette map must end `} satisfies Record<string, {Name}Palette>;` and
    publish its keys — `export type {Name}PaletteId = keyof typeof PALETTES;`.
    An **annotation** (`: Record<string, {Name}Palette>`) instead, which
-   is what all twelve looked like before, collapses that id type to `string` and
+   is what every theme looked like before, collapses that id type to `string` and
    silently unbinds every guard below. Name the map `PALETTES`; use
    `PALETTES_HTML`/`PALETTES_PDF` only if the PDF genuinely resolves a different
    colour, in which case key the second one `Record<{Name}PaletteId, …>`.

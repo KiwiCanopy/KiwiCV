@@ -5,13 +5,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { StandardIcons } from '@/assets/pdf-icons/StandardIcons';
 import { ThemeRegistry, paletteIconFills } from '@/components/preview/ThemeRegistry';
 import { SERIALIZERS } from '@/components/preview/ThemeSerializers';
-import { type ThemeId } from '@/components/preview/themeIds';
+import { type ThemeId, isJapaneseForm } from '@/components/preview/themeIds';
 import { serializeIconsMap } from '@/components/preview/themes/shared/iconSerializer';
 import { NO_SIGNATURE } from '@/components/preview/themes/shared/signature';
 import {
   ALL_SECTION_LABEL_KEYS,
   getBoundFormatters,
 } from '@/components/preview/themes/shared/translations';
+import { withoutFormLetter } from '@/test/formThemes';
 import { buildSingleItemResume } from '@/test/singleItemResume';
 import { PLACEMENT_RUNS, type Placement, applyPlacement } from '@/test/themePlacements';
 import type { ResumeData } from '@/types/resume';
@@ -248,9 +249,10 @@ function htmlIconSvgNear(doc: Document, needle: string, otherNeedles: string[]):
  * The sweep
  * ------------------------------------------------------------------ */
 
-function seeded(themeId: string, placement: Placement): ResumeData {
+function seeded(themeId: ThemeId, placement: Placement): ResumeData {
   const data = buildSingleItemResume(themeId);
   applyPlacement(data, placement);
+  withoutFormLetter(themeId, data);
 
   const sectionLabels: Record<string, string> = {};
   for (const key of ALL_SECTION_LABEL_KEYS) sectionLabels[key] = sectionSentinel(key);
@@ -382,7 +384,7 @@ describe('the preview and the export draw the same icons', () => {
 describe('the sweep can actually see the icons it compares', () => {
   it('sweeps the whole derived inventory', () => {
     expect(ALL_SECTION_KEYS.length).toBe(12);
-    expect(PLACEMENT_RUNS).toHaveLength(18);
+    expect(PLACEMENT_RUNS).toHaveLength(21);
     expect(CONTACT_FIELDS).toEqual(['email', 'phone', 'url', 'address']);
   });
 
@@ -408,7 +410,10 @@ describe('the sweep can actually see the icons it compares', () => {
    * in both places.
    */
   it('carries every contact icon into both outputs, for every theme', () => {
-    expect(total((o) => o.contactsBoth)).toBe(PLACEMENT_RUNS.length * CONTACT_FIELDS.length);
+    expect(total((o) => o.contactsBoth)).toBe(
+      // The Japanese forms draw no icons at all.
+      PLACEMENT_RUNS.filter(([id]) => !isJapaneseForm(id)).length * CONTACT_FIELDS.length,
+    );
   });
 });
 

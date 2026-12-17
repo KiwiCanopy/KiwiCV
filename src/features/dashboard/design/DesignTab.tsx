@@ -7,6 +7,7 @@ import {
   getThemeMeta,
   paletteNameKey,
 } from '@/components/preview/ThemeRegistry';
+import { THEME_CV_LANGUAGE, isThemeOffered, resolveThemeId } from '@/components/preview/themeIds';
 import { PageContainer } from '@/components/ui/PageContainer';
 import { DesignDisclosure } from '@/features/dashboard/design/DesignDisclosure';
 import { AddressSchemaEditor } from '@/features/dashboard/design/helpers/AddressSchemaEditor';
@@ -122,12 +123,19 @@ export function DesignTab() {
   }
 
   const themeList = useMemo(() => {
-    return getThemeList().sort((a, b) => {
+    const activeTheme = resolveThemeId(localThemeId);
+    const offered = getThemeList().filter(({ id }) => isThemeOffered(id, cvLanguage, activeTheme));
+    return offered.sort((a, b) => {
+      // The CV language's own documents lead the list.
+      const rank = Number(!!THEME_CV_LANGUAGE[b.id]) - Number(!!THEME_CV_LANGUAGE[a.id]);
+      if (rank !== 0) return rank;
+      // Among them registry order: the set, then its parts in reading order.
+      if (THEME_CV_LANGUAGE[a.id]) return 0;
       const nameA = t(a.nameKey).toLowerCase();
       const nameB = t(b.nameKey).toLowerCase();
       return nameA.localeCompare(nameB, cvLanguage);
     });
-  }, [t, cvLanguage]);
+  }, [t, cvLanguage, localThemeId]);
 
   const handleThemeChange = useCallback(
     (themeId: string) => {

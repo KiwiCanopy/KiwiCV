@@ -17,6 +17,7 @@ import {
   ALL_IMAGE_SHAPES,
   THEME_PARAM_DEFAULTS,
   createDefaultCoverLetter,
+  createDefaultJapaneseForm,
   initialResumeState,
 } from '@/types/resume';
 import { isResumeDigest } from '@/utils/hash';
@@ -1350,6 +1351,11 @@ export const sanitizeResumeData = (
       'name',
     ),
     coverLetter: sanitizeCoverLetter(data.coverLetter),
+    japaneseForm: s(
+      data.japaneseForm,
+      { ...createDefaultJapaneseForm() },
+      'basics',
+    ) as unknown as ResumeData['japaneseForm'],
     customSections: sanitizeCustomSections(data.customSections),
     passthrough: collected.passthrough,
     meta: s(data.meta, schemas.meta, 'meta') as unknown as ResumeData['meta'],

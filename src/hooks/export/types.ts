@@ -50,4 +50,6 @@ export interface BuildExportArtifactsParams {
    * Required so each caller decides: a repo anyone can read gets `null`.
    */
   signature: StoredSignature | null;
+  /** Fill an empty CV with the sample person. Default on. */
+  withPlaceholders?: boolean;
 }

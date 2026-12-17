@@ -1,4 +1,4 @@
-import { createDefaultCoverLetter } from '@/types/resume';
+import { createDefaultCoverLetter, createDefaultJapaneseForm } from '@/types/resume';
 import { isImageVisible } from '@/utils/visibility';
 
 /**
@@ -191,6 +191,20 @@ export const migrateResumeStore = (persistedState: unknown, version: number): un
           delete (suggestion as Record<string, unknown>).isOriginalActive;
         }
       }
+    }
+  }
+
+  if (version <= 10) {
+    // Migration to v11: `japaneseForm` is modelled now. Lift a copy held in
+    // pass-through first, then fill whatever is still absent.
+    const resume = state?.resume;
+    if (resume) {
+      const isBlock = (value: unknown) =>
+        !!value && typeof value === 'object' && !Array.isArray(value);
+      const held = resume.passthrough?.japaneseForm;
+      if (!isBlock(resume.japaneseForm)) resume.japaneseForm = isBlock(held) ? held : {};
+      if (isBlock(resume.passthrough)) delete resume.passthrough.japaneseForm;
+      resume.japaneseForm = { ...createDefaultJapaneseForm(), ...resume.japaneseForm };
     }
   }
 

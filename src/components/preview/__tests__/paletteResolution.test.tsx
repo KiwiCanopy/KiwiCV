@@ -390,12 +390,12 @@ describe('paletteNameKey', () => {
     expect(unnamed).toEqual([]);
   });
 
-  it('names all forty palettes', () => {
+  it('names every palette', () => {
     const named = ALL_THEME_IDS.flatMap((themeId) =>
       palettesFor(themeId).map(({ id }) => lookup(paletteNameKey(themeId, id))),
     );
 
-    expect(named).toHaveLength(40);
+    expect(named).toHaveLength(43);
     expect(named.every((name) => typeof name === 'string' && name.length > 0)).toBe(true);
   });
 });

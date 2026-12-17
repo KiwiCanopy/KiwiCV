@@ -10,13 +10,14 @@ be, that is written down rather than rounded off.
 
 ## The short version
 
-|                             | Import a CV                                                                                                     | Improve / tailor                                                                       | Cover letter                               |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------ |
-| **Sent**                    | the original file, whole                                                                                        | the CV, minus 15 stripped keys                                                         | a reduced projection of the CV (see below) |
-| **Photo, email, phone**     | **sent** — it is in the file                                                                                    | removed                                                                                | removed                                    |
-| **Postal address**          | **sent** — it is in the file                                                                                    | removed                                                                                | removed                                    |
-| **Rests in the database**   | the file, then the parsed result, until read or the import is given up; a closed tab leaves it to the 24h sweep | the result, until read or the run is given up; a closed tab leaves it to the 24h sweep | the letter, the same way                   |
-| **Content kept afterwards** | no                                                                                                              | no                                                                                     | no                                         |
+|                                                                                                                       | Import a CV                                                                                                     | Improve / tailor                                                                       | Cover letter                               |
+| --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------ |
+| **Sent**                                                                                                              | the original file, whole                                                                                        | the CV, minus 18 stripped keys                                                         | a reduced projection of the CV (see below) |
+| **Photo, email, phone**                                                                                               | **sent** — it is in the file                                                                                    | removed                                                                                | removed                                    |
+| **Postal address**                                                                                                    | **sent** — it is in the file                                                                                    | removed                                                                                | removed                                    |
+| **Japanese application details** (birth date, gender, readings, second contact, motivation, self-promotion, requests) | **sent** if the file prints them                                                                                | removed                                                                                | removed                                    |
+| **Rests in the database**                                                                                             | the file, then the parsed result, until read or the import is given up; a closed tab leaves it to the 24h sweep | the result, until read or the run is given up; a closed tab leaves it to the 24h sweep | the letter, the same way                   |
+| **Content kept afterwards**                                                                                           | no                                                                                                              | no                                                                                     | no                                         |
 
 ## The two sanitizers
 
@@ -26,11 +27,12 @@ contact data. `selectAITargetData` (`src/utils/aiPayload.ts`) picks the target; 
 no longer exists fails before a request is spent.
 
 Every improvement, tailoring and translation run then passes the CV through a key-strip that
-removes the same fifteen keys, recursively, at every depth:
+removes the same eighteen keys, recursively, at every depth:
 
 ```
 image · email · phone · url · profiles · references · recipient · location*
 visible · imageVisible · _imageVId · _isNew
+draftedFor · outdated · japaneseForm
 passthrough · roles · keywords†
 ```
 
@@ -96,7 +98,7 @@ A common misreading, worth stating plainly: the `*_COMPOSITION` maps in
 `netlify/functions/lib/ai/definitions.js` define the **response schema**. They bound what the model
 may _return_. They do not filter the request.
 
-- **What is sent** = the CV object minus the fifteen stripped keys (`buildVertexRequest` in
+- **What is sent** = the CV object minus the eighteen stripped keys (`buildVertexRequest` in
   `vertex.js` serialises it whole), and on a whole-CV run minus the cover letter as well. On the server, the unsanitized CV exists only as the
   sanitizer's input. The schema's required sections, the mock engine and both Vertex calls all
   read the sanitized copy, and `tests/netlify-functions/improve-request-boundary.test.mjs` asserts
@@ -139,7 +141,7 @@ inside the "24 hours at the latest" the Terms and Privacy Policy promise.
 
 ### Improving a section or an item
 
-The section or item, minus the fifteen stripped keys. The response schema allows only the fields in
+The section or item, minus the eighteen stripped keys. The response schema allows only the fields in
 `SECTION_COMPOSITION` for that section — which is why an improvement never returns a URL or a
 contact detail even when one was visible in the input.
 
@@ -172,7 +174,7 @@ window.
 ### Custom sections
 
 User-defined sections travel like any other section: their heading and entries, minus the
-same fifteen keys — so an entry's `url` and `visible` never leave the browser, while the
+same eighteen keys — so an entry's `url` and `visible` never leave the browser, while the
 section's `id` and each entry's `_vId` do, because the answer is matched back by them. A
 response can carry them back: entry `name`, dates, `summary` and `highlights`, and the
 heading on a translation only. A `section:` or `item:` run on one sends that section or entry
@@ -319,7 +321,7 @@ flowchart TD
     B -->|"request body only"| D
 
     C --> D["Netlify background function"]
-    D -->|"improve / tailor"| E["sanitizeResumeData<br/>lib/ai/utils.js:8<br/>same fifteen keys, again"]
+    D -->|"improve / tailor"| E["sanitizeResumeData<br/>lib/ai/utils.js:8<br/>same eighteen keys, again"]
     D -->|"import: nothing to strip"| F
 
     E --> F["Vertex AI · Gemini<br/>google cloud"]

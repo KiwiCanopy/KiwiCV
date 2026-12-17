@@ -14,6 +14,7 @@ const changed = (key: keyof ResumeData, value: unknown): unknown => {
   if (Array.isArray(value)) return [];
   if (key === 'basics') return { ...(value as object), name: 'Imported Name' };
   if (key === 'coverLetter') return { ...(value as object), subject: 'Imported subject' };
+  if (key === 'japaneseForm') return { ...(value as object), nameKana: 'やまだ' };
   if (key === 'passthrough') return { imported: true };
   throw new Error(`No distinct import value for "${key}": add one here.`);
 };

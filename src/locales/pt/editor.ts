@@ -159,6 +159,22 @@ export const editor: Translations['editor'] = {
   },
   import_warnings_passthrough: 'Dados adicionais no teu ficheiro',
   import_warnings_title: 'Avisos de importação',
+  japanese_form: {
+    address_kana: 'Morada em kana',
+    birth_date: 'Data de nascimento',
+    contact_address: 'Segunda morada de contacto',
+    contact_phone: 'Telefone da segunda morada',
+    contact_postal_code: 'Código postal da segunda morada',
+    gender: 'Género (opcional)',
+    gender_female: 'Feminino',
+    gender_male: 'Masculino',
+    hint: 'Só os modelos japoneses mostram estes dados. Os campos vazios são omitidos e nada disto é enviado à IA nem a um repositório público do GitHub.',
+    motivation: 'Motivação e pontos fortes',
+    name_kana: 'Nome em kana',
+    requests: 'Pedidos à entidade empregadora',
+    self_promotion: 'Sobre mim',
+    title: 'Dados para candidaturas japonesas',
+  },
   modules: {
     awards: {
       add_first: 'Adiciona o teu primeiro prémio para mostrar o teu reconhecimento',

@@ -156,6 +156,22 @@ export const editor: Translations['editor'] = {
   },
   import_warnings_passthrough: 'Dosyandaki ek veriler',
   import_warnings_title: 'İçe Aktarma Uyarıları',
+  japanese_form: {
+    address_kana: 'Kana ile adres',
+    birth_date: 'Doğum tarihi',
+    contact_address: 'İkinci iletişim adresi',
+    contact_phone: 'İkinci adresin telefonu',
+    contact_postal_code: 'İkinci adresin posta kodu',
+    gender: 'Cinsiyet (isteğe bağlı)',
+    gender_female: 'Kadın',
+    gender_male: 'Erkek',
+    hint: 'Bu bilgileri yalnızca Japon şablonları gösterir. Boş alanlar atlanır ve buradaki hiçbir şey yapay zekaya veya herkese açık bir GitHub deposuna gönderilmez.',
+    motivation: 'Motivasyon ve güçlü yönler',
+    name_kana: 'Kana ile ad soyad',
+    requests: 'İşverenden beklentiler',
+    self_promotion: 'Kişisel tanıtım',
+    title: 'Japonya başvurusu bilgileri',
+  },
   modules: {
     awards: {
       add_first: 'Tanınırlığını göstermek için ilk ödülünü ekle',

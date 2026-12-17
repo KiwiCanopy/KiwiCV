@@ -119,7 +119,9 @@ describe('buildExportArtifacts', () => {
     expect(artifacts.folderName).toBe(getCleanProjectName(projectName));
     // The folder name is what the HTML document is titled with, so the ZIP, the
     // Drive folder and the repo folder all carry the same string.
-    expect(generateThemedHTML).toHaveBeenCalledWith(expect.anything(), artifacts.folderName);
+    expect(generateThemedHTML).toHaveBeenCalledWith(expect.anything(), artifacts.folderName, {
+      withPlaceholders: true,
+    });
   });
 
   // The compiler receives the photo only while it is shown; one store,

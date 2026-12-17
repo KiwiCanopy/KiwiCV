@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { PiSignature } from 'react-icons/pi';
 
+import { isJapaneseForm, resolveThemeId } from '@/components/preview/themeIds';
 import { getCityCountry, getPlaceholderCity } from '@/components/preview/themes/shared';
 import { ExportOption } from '@/components/ui/ExportOption';
 import { Input } from '@/components/ui/Input';
@@ -32,6 +33,10 @@ export const PdfFooterSection = memo(() => {
 
   const { isStandard } = useEditorBreakpoints();
 
+  // A Japanese form prints the date but no place or signature; its letter does.
+  const hasSignatureFooter =
+    !isJapaneseForm(resolveThemeId(resume.meta.theme.name)) || resume.coverLetter.enabled;
+
   return (
     <div className="space-y-6">
       <SectionLabel label={t('design.pdf_footer.title')} icon={<PiSignature size={22} />} />
@@ -53,53 +58,55 @@ export const PdfFooterSection = memo(() => {
       />
       {resume.meta.theme.params?.showFooter !== false && (
         <div className={cn('mt-2 grid gap-6', isStandard ? 'grid-cols-2' : 'grid-cols-1')}>
-          <div className="space-y-2">
-            <ExportOption
-              label={t('design.pdf_footer.location')}
-              checked={resume.meta.theme.params?.footerLocation !== 'none'}
-              onChange={(checked) => {
-                const isNone = resume.meta.theme.params?.footerLocation === 'none';
-                if (checked === !isNone) return;
-                setTimeout(() => {
-                  updateMeta({
-                    theme: {
-                      ...resume.meta.theme,
-                      params: {
-                        ...resume.meta.theme.params,
-                        footerLocation: checked ? 'auto' : 'none',
-                      },
-                    },
-                  });
-                }, 0);
-              }}
-            />
-            {resume.meta.theme.params?.footerLocation !== 'none' && (
-              <Input
-                value={
-                  resume.meta.theme.params?.footerLocation === 'auto'
-                    ? ''
-                    : resume.meta.theme.params?.footerLocation || ''
-                }
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                  const val = e.target.value;
-                  const currentVal = resume.meta.theme.params?.footerLocation;
-                  if (val === (currentVal === 'auto' ? '' : currentVal)) return;
+          {hasSignatureFooter && (
+            <div className="space-y-2">
+              <ExportOption
+                label={t('design.pdf_footer.location')}
+                checked={resume.meta.theme.params?.footerLocation !== 'none'}
+                onChange={(checked) => {
+                  const isNone = resume.meta.theme.params?.footerLocation === 'none';
+                  if (checked === !isNone) return;
                   setTimeout(() => {
                     updateMeta({
                       theme: {
                         ...resume.meta.theme,
                         params: {
                           ...resume.meta.theme.params,
-                          footerLocation: val || 'auto',
+                          footerLocation: checked ? 'auto' : 'none',
                         },
                       },
                     });
                   }, 0);
                 }}
-                placeholder={defaultFooterLocation}
               />
-            )}
-          </div>
+              {resume.meta.theme.params?.footerLocation !== 'none' && (
+                <Input
+                  value={
+                    resume.meta.theme.params?.footerLocation === 'auto'
+                      ? ''
+                      : resume.meta.theme.params?.footerLocation || ''
+                  }
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+                    const val = e.target.value;
+                    const currentVal = resume.meta.theme.params?.footerLocation;
+                    if (val === (currentVal === 'auto' ? '' : currentVal)) return;
+                    setTimeout(() => {
+                      updateMeta({
+                        theme: {
+                          ...resume.meta.theme,
+                          params: {
+                            ...resume.meta.theme.params,
+                            footerLocation: val || 'auto',
+                          },
+                        },
+                      });
+                    }, 0);
+                  }}
+                  placeholder={defaultFooterLocation}
+                />
+              )}
+            </div>
+          )}
 
           <div className="space-y-2">
             <ExportOption
@@ -143,7 +150,7 @@ export const PdfFooterSection = memo(() => {
           </div>
         </div>
       )}
-      {resume.meta.theme.params?.showFooter !== false && <SignatureRow />}
+      {resume.meta.theme.params?.showFooter !== false && hasSignatureFooter && <SignatureRow />}
     </div>
   );
 });

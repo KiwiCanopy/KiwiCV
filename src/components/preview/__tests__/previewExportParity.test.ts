@@ -6,8 +6,10 @@ import { SERIALIZERS } from '@/components/preview/ThemeSerializers';
 import { ALL_THEME_IDS, type ThemeId } from '@/components/preview/themeIds';
 import { NO_SIGNATURE } from '@/components/preview/themes/shared/signature';
 import { getBoundFormatters } from '@/components/preview/themes/shared/translations';
+import { rendersEverySection, withoutFormLetter } from '@/test/formThemes';
 import { buildSingleItemResume } from '@/test/singleItemResume';
 import { PLACEMENT_RUNS, type Placement, applyPlacement } from '@/test/themePlacements';
+import { createDefaultJapaneseForm } from '@/types/resume';
 import { ALL_BOLD_HEADERS, type ResumeData } from '@/types/resume';
 import { createEmptyItem } from '@/utils/items';
 import { ALL_EMPTY_ITEM_KEYS } from '@/utils/layoutMetadata';
@@ -108,6 +110,9 @@ function buildInventory(): Field[] {
   for (const field of Object.keys(basics.location as Record<string, unknown>)) {
     out.push({ section: 'basics.location', field, sentinel: next(), kind: 'string' });
   }
+  for (const field of Object.keys(createDefaultJapaneseForm())) {
+    out.push({ section: 'japaneseForm', field, sentinel: next(), kind: 'string' });
+  }
 
   return out;
 }
@@ -147,7 +152,7 @@ const needleFor = (f: Field): string =>
  */
 type BoldHeader = (typeof ALL_BOLD_HEADERS)[number];
 
-function seeded(themeId: string, placement: Placement, boldHeader: BoldHeader): ResumeData {
+function seeded(themeId: ThemeId, placement: Placement, boldHeader: BoldHeader): ResumeData {
   const data = buildSingleItemResume(themeId);
   data.meta.theme.params = {
     ...data.meta.theme.params,
@@ -157,12 +162,15 @@ function seeded(themeId: string, placement: Placement, boldHeader: BoldHeader): 
   const record = data as unknown as Record<string, unknown>;
 
   applyPlacement(data, placement);
+  withoutFormLetter(themeId, data);
 
   for (const f of FIELDS) {
     if (f.section === 'basics') {
       (data.basics as unknown as Record<string, unknown>)[f.field] = valueFor(f);
     } else if (f.section === 'basics.location') {
       (data.basics.location as unknown as Record<string, unknown>)[f.field] = valueFor(f);
+    } else if (f.section === 'japaneseForm') {
+      (data.japaneseForm as unknown as Record<string, unknown>)[f.field] = valueFor(f);
     } else if (f.section === 'profiles') {
       const profile = data.basics.profiles[0] as unknown as Record<string, unknown> | undefined;
       if (profile) profile[f.field] = valueFor(f);
@@ -427,14 +435,14 @@ describe('the sweep can actually see the fields it compares', () => {
     // that stopped yielding fields, or a section dropped from
     // `ALL_EMPTY_ITEM_KEYS`, would otherwise quietly reduce the sweep and leave
     // it green over less.
-    expect(FIELDS.length).toBe(85);
-    expect(ALL_THEME_IDS).toHaveLength(12);
+    expect(FIELDS.length).toBe(95);
+    expect(ALL_THEME_IDS).toHaveLength(15);
   });
 
   /**
    * ⚠️ Pinned so a *shrinking* set of runs is loud. Six two-column themes ×
-   * two placements plus six one-column themes × one is eighteen, and each runs
-   * in both bold-header modes: thirty-six. If `swapped` were dropped, or
+   * two placements plus nine one-column themes × one is twenty-one, and each runs
+   * in both bold-header modes: forty-two. If `swapped` were dropped, or
    * `THEME_LAYOUTS` stopped calling a theme two-column, or the bold-header axis
    * collapsed to the default mode, the sweep would silently go back to covering
    * less and stay green over the smaller surface — which is exactly the state
@@ -442,10 +450,10 @@ describe('the sweep can actually see the fields it compares', () => {
    * soft's sidebar-heading defect hid in.
    */
   it('renders both column placements and both bold-header modes', () => {
-    expect(RUNS).toHaveLength(36);
+    expect(RUNS).toHaveLength(42);
     expect(RUNS.filter(([, placement]) => placement === 'swapped')).toHaveLength(12);
     for (const bold of ALL_BOLD_HEADERS) {
-      expect(RUNS.filter(([, , b]) => b === bold)).toHaveLength(18);
+      expect(RUNS.filter(([, , b]) => b === bold)).toHaveLength(21);
     }
   });
 
@@ -455,7 +463,10 @@ describe('the sweep can actually see the fields it compares', () => {
       // Measured: `both` ranges 57 (soft) to 80 (javascript,
       // plain2) of 81. A floor of 40 catches a theme whose content stopped
       // reaching either renderer without pinning numbers that legitimately move.
-      expect(outcomeFor(themeId, placement, bold).both).toBeGreaterThan(40);
+      expect(outcomeFor(themeId, placement, bold).both).toBeGreaterThan(
+        // A rirekisho prints a fixed, shorter inventory.
+        rendersEverySection(themeId) ? 40 : 18,
+      );
     },
   );
 

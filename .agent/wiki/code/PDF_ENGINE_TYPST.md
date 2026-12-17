@@ -252,16 +252,17 @@ RENDER_THEME=lunar RENDER_FIXTURE=placeholder npm run pdf:render
 It writes `scratch/<theme>-<fixture>.pdf` and prints the path. `RENDER_FIXTURE`
 is one of:
 
-| Fixture              | What it is                                                                                    |
-| -------------------- | --------------------------------------------------------------------------------------------- |
-| `single`             | the suite's one-item fixture (default); no profile image                                      |
-| `placeholder`        | the new-user resume; carries a profile image                                                  |
-| `real`               | the newest `examples/` snapshot — the only one with realistic density                         |
-| `letter-long`        | `single` with a cover letter that overflows its own page                                      |
-| `letter-classic`     | `single` with the DIN 5008 letter branch                                                      |
-| `placeholder-letter` | `placeholder` with a matching letter, the pair the print flyers show; honours `RENDER_LOCALE` |
-| `letter-preset`      | `single` with the `long` length preset in real prose — what the calibrated word count fills   |
-| `letter-max`         | `single` with `COVER_LETTER_MAX_WORDS` of prose — the two-page end of the user range          |
+| Fixture              | What it is                                                                                                           |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `single`             | the suite's one-item fixture (default); no profile image                                                             |
+| `placeholder`        | the new-user resume; carries a profile image                                                                         |
+| `real`               | the newest `examples/` snapshot — the only one with realistic density                                                |
+| `letter-long`        | `single` with a cover letter that overflows its own page                                                             |
+| `letter-classic`     | `single` with the DIN 5008 letter branch                                                                             |
+| `placeholder-letter` | `placeholder` with a matching letter, the pair the print flyers show; honours `RENDER_LOCALE`                        |
+| `letter-preset`      | `single` with the `long` length preset in real prose — what the calibrated word count fills                          |
+| `letter-max`         | `single` with `COVER_LETTER_MAX_WORDS` of prose — the two-page end of the user range                                 |
+| `japanese`           | a filled Japanese application; `RENDER_JOBS=n` adds jobs and `RENDER_HIGHLIGHTS=n` lengthens one, to see pages break |
 
 The `letter-*` fixtures exist because the cover letter is **PDF-only** —
 nothing renders it in the HTML preview, so compiling is the only way to see a
@@ -333,7 +334,9 @@ step — across all twelve themes and both layouts, and `ja` was never the large
 so the table is the `ja` reading and errs short for `zh` by at most a step.
 ⚠️ The stronger reason is structural: `TYPST_FONTS` lists `Noto Sans CJK SC`
 ahead of `Noto Sans CJK JP`, so **both scripts resolve to the SC face** — there
-was never a second face for the two readings to disagree about. A step-10 sweep
+was never a second face for the two readings to disagree about. (The exception is
+`TYPST_FONTS.japanese`, which the Japanese forms use with JP first: kanji shared
+with Chinese otherwise take the Chinese shape.) A step-10 sweep
 also cannot resolve a difference of ≤10, so the agreement bounds the true gap to
 under 20 characters rather than proving it zero. Re-measure before extending
 `COVER_LETTER_CHARACTER_LANGS`; this is a property of the font stack, not of CJK.

@@ -153,6 +153,22 @@ export const editor = {
   },
   import_warnings_passthrough: 'Extra data in your file',
   import_warnings_title: 'Import Warnings',
+  japanese_form: {
+    address_kana: 'Address in kana',
+    birth_date: 'Date of birth',
+    contact_address: 'Second contact address',
+    contact_phone: 'Phone at second address',
+    contact_postal_code: 'Postal code of second address',
+    gender: 'Gender (optional)',
+    gender_female: 'Female',
+    gender_male: 'Male',
+    hint: 'Only the Japanese templates print these details. Empty fields are left out, and nothing here is sent to AI or to a public GitHub repository.',
+    motivation: 'Motivation and strengths',
+    name_kana: 'Name in kana',
+    requests: 'Requests to the employer',
+    self_promotion: 'Personal statement',
+    title: 'Japanese application details',
+  },
   modules: {
     awards: {
       add_first: 'Add your first award to show your recognition',

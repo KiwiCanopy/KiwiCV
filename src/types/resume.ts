@@ -293,6 +293,39 @@ export const createDefaultCoverLetter = (): ResumeCoverLetter => ({
 });
 
 /**
+ * What a Japanese application form asks for and no other CV does. Printed only by
+ * the Japanese themes. Holds a birth date and a gender, so the whole block is
+ * withheld from AI requests and from the public `reduced` export.
+ */
+export interface ResumeJapaneseForm {
+  nameKana: string;
+  addressKana: string;
+  /** `YYYY-MM-DD`. */
+  birthDate: string;
+  gender: string;
+  contactPostalCode: string;
+  contactAddress: string;
+  contactPhone: string;
+  motivation: string;
+  selfPromotion: string;
+  requests: string;
+}
+
+/** Factory, so no two resumes alias one object under immer. */
+export const createDefaultJapaneseForm = (): ResumeJapaneseForm => ({
+  nameKana: '',
+  addressKana: '',
+  birthDate: '',
+  gender: '',
+  contactPostalCode: '',
+  contactAddress: '',
+  contactPhone: '',
+  motivation: '',
+  selfPromotion: '',
+  requests: '',
+});
+
+/**
  * One entry of a user-defined section. The exported shape is shared with
  * KiwiTalents through the JSON Resume-compatible profile format (2026-10-05).
  * A `type`, not an `interface`: the store's generic item code reads entries as
@@ -474,6 +507,8 @@ export interface ResumeData {
    * stores and `sanitizeResumeData` defaults it for imports, mirroring how every
    * content section is required yet backfilled. */
   coverLetter: ResumeCoverLetter;
+  /** Required and backfilled, like `coverLetter`. */
+  japaneseForm: ResumeJapaneseForm;
   /** User-defined sections; exported under the same top-level key. */
   customSections: CustomSection[];
   /**
@@ -520,6 +555,7 @@ export const initialResumeState: Required<ResumeData> = {
   projects: [],
   privateProjects: [],
   coverLetter: createDefaultCoverLetter(),
+  japaneseForm: createDefaultJapaneseForm(),
   customSections: [],
   passthrough: {},
   meta: {

@@ -133,6 +133,7 @@ export const sanitizeForAI = (data: unknown): unknown => {
     '_isNew',
     'recipient',
     'draftedFor',
+    'japaneseForm', // birth date and gender
     'outdated',
     'location',
     'passthrough',

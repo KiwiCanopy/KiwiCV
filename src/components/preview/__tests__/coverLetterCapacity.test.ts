@@ -114,10 +114,15 @@ describe('the capacity table holds on a real render', () => {
 describe.skipIf(!process.env.MEASURE_LETTER)('measure the one-page capacity', () => {
   beforeAll(() => initTypstCompiler(), TYPST_INIT_TIMEOUT_MS);
 
+  /** `MEASURE_THEMES=a,b` sweeps a subset: the compiler runs out of memory over all of them. */
+  const themes = process.env.MEASURE_THEMES
+    ? (process.env.MEASURE_THEMES.split(',') as ThemeId[])
+    : ALL_THEME_IDS;
+
   /** In the table's own shape: paste the output back, never edit cells by hand. */
   it('per theme, layout and furniture at fontScale 1', async () => {
     const rows: string[] = [];
-    for (const themeId of ALL_THEME_IDS) {
+    for (const themeId of themes) {
       for (const classicLayout of [false, true]) {
         const cells: number[] = [];
         for (const furniture of FURNITURE) {
@@ -135,7 +140,7 @@ describe.skipIf(!process.env.MEASURE_LETTER)('measure the one-page capacity', ()
 
   it('across font scales, to check the exponent', async () => {
     const rows: string[] = [];
-    for (const themeId of ALL_THEME_IDS) {
+    for (const themeId of themes) {
       for (const classicLayout of [false, true]) {
         // `both`, matching `COVER_LETTER_FURNITURE_RATIO`, which this sweep
         // feeds and which is deliberately not split per furniture state.

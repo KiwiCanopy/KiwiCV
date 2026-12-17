@@ -70,11 +70,19 @@ export const follows = (end: string, start: string): boolean => {
   return !!from && !!to && monthIndex(to) - lastMonthIndex(from) <= 1;
 };
 
-/** Whether `span` can lie between `end` and `start` and reaches the year of `start`. */
-export const bridges = (span: Span, end: string, start: string): boolean => {
-  const [from, to] = [parseFormDate(end), parseFormDate(start)];
+/**
+ * Whether `span` can lie between `end` and the start of `next` in a later year,
+ * reaching the year of that start. One still running, or running past the end of
+ * `next`, cannot; within one year a second role is likelier than a return.
+ */
+export const bridges = (span: Span, end: string, next: Span, today: Date): boolean => {
+  const [from, to] = [parseFormDate(end), parseFormDate(next.startDate)];
+  const until = parseFormDate(next.endDate);
   const [first, last] = [parseFormDate(span.startDate), parseFormDate(span.endDate)];
   if (!from || !to || !first || !last || (from.month && to.month)) return false;
+  if (from.year === to.year) return false;
+  if (isFuture(span.endDate, today) && !isFuture(next.startDate, today)) return false;
+  if (until && monthIndex(last) > lastMonthIndex(until)) return false;
   return (
     last.year === to.year &&
     lastMonthIndex(first) >= monthIndex(from) &&
@@ -116,7 +124,7 @@ export type EndState = 'ongoing' | 'future' | 'past';
 /**
  * Where an end date lies against the current month. The same month counts as
  * past. The current year without a month may still lie ahead, unless one of
- * `others` began in it after this entry did and is still running.
+ * `others` is sure to have begun in it after this entry did and is still running.
  */
 export const endState = (
   { startDate, endDate }: Span,
@@ -131,10 +139,11 @@ export const endState = (
   const hasSuccessor = others.some((other) => {
     const next = parseFormDate(other.startDate);
     return (
+      !!from &&
       !!next &&
       next.year === date.year &&
       !isFuture(other.startDate, today) &&
-      (!from || monthIndex(next) > monthIndex(from)) &&
+      monthIndex(next) > lastMonthIndex(from) &&
       (isOngoingEndDate(other.endDate) || isFuture(other.endDate, today))
     );
   });

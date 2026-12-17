@@ -67,6 +67,9 @@ const POSTGRADUATE_DEGREE = /修士|博士|\b(?:master(?:'?s)?|doctor(?:ate)?|ph
 const MASTER_ABBREVIATION = /\b(?:M\.?\s?(?:A|S|[BFP]\.?A|P\.?[HP]|Sc|Eng|Ed|Phil|Res)|LL\.?M)\b/;
 const POSTGRADUATE_SCHOOL = '大学院';
 
+const employerOf = (item: ResumeData['work'][number]): string =>
+  text(item.name) || text(item.position);
+
 const educationRows = (items: ResumeData['education'], today: Date): FormRow[] =>
   sortOldestFirst(items, (item) => item.startDate || item.endDate).flatMap((item) => {
     const school = [text(item.institution), text(item.area)].filter(Boolean).join('\u3000');
@@ -87,7 +90,10 @@ const educationRows = (items: ResumeData['education'], today: Date): FormRow[] =
     const closing = withDegree || `${label}\u3000`;
     const rows = item.startDate ? [row(item.startDate, `${label}\u3000${FORM_TEXT.enrolled}`)] : [];
     // Only another school proves it ended; a job may be a student's, and the form would claim a degree.
-    const others = items.filter((other) => other !== item);
+    const others = items.filter(
+      (other) =>
+        other !== item && (text(other.institution) || text(other.area) || text(other.studyType)),
+    );
     switch (endState(item, others, today)) {
       case 'ongoing':
         return [...rows, note(`${closing}${FORM_TEXT.studying}`)];
@@ -120,21 +126,22 @@ interface Employment {
  * One span per unbroken employment. A promotion is often entered as a second
  * job at the same company, and two spans would state a resignation.
  */
-const employments = (items: ResumeData['work']): Employment[] => {
+const employments = (items: ResumeData['work'], today: Date): Employment[] => {
   const spans: Employment[] = [];
   for (const item of sortOldestFirst(items, (entry) => entry.startDate || entry.endDate)) {
-    const company = text(item.name) || text(item.position);
+    const company = employerOf(item);
     if (!company) continue;
     const { startDate, endDate } = item;
     const previous = spans.filter((span) => span.company === company).at(-1);
     const isUnbroken =
-      !!previous &&
+      !!previous?.startDate &&
       !!startDate &&
       follows(previous.endDate, startDate) &&
       !items.some(
         (other) =>
-          (text(other.name) || text(other.position)) !== company &&
-          bridges(other, previous.endDate, startDate),
+          !!employerOf(other) &&
+          employerOf(other) !== company &&
+          bridges(other, previous.endDate, item, today),
       );
     if (isUnbroken) {
       previous.endDate = laterEnd(previous.endDate, endDate);
@@ -152,7 +159,7 @@ const employments = (items: ResumeData['work']): Employment[] => {
  */
 const workRows = (items: ResumeData['work'], today: Date): FormRow[] => {
   let isEmployed = false;
-  const spans = employments(items);
+  const spans = employments(items, today);
   const placed = spans.map((span) => {
     const others = spans.filter((other) => other !== span);
     const ends = others.map(({ endDate }) => endDate);

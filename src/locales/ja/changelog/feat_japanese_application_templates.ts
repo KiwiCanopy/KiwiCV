@@ -1,4 +1,4 @@
 export const feat_japanese_application_templates = {
   feat_japanese_application_templates:
-    'Applying in Japan? Set your CV language to Japanese and the Design tab offers a rirekisho, a shokumu keirekisho, or both in one PDF. The tables grow with your history, and Personal Details gains the fields these forms ask for.',
+    '日本での応募向けに、「履歴書」「職務経歴書」「応募書類セット」の3つの新しいテンプレートを追加しました。履歴書の言語が日本語のとき、デザインタブに表示されます。標準テンプレートのままの場合は、自動で「応募書類セット」に切り替わります。エディターには、ふりがな、生年月日、志望の動機など、これらの書類に必要な項目が追加されます。そこに入力した内容が AI や公開の GitHub リポジトリに送信されることはありません。',
 };

@@ -1,4 +1,4 @@
 export const feat_japanese_application_templates = {
   feat_japanese_application_templates:
-    'Applying in Japan? Set your CV language to Japanese and the Design tab offers a rirekisho, a shokumu keirekisho, or both in one PDF. The tables grow with your history, and Personal Details gains the fields these forms ask for.',
+    'Три нові шаблони для подання в Японії: Rirekisho, Shokumu Keirekisho або обидва в комплекті. Вони з’являються на вкладці «Дизайн», коли мова резюме японська, а резюме зі стандартним шаблоном саме переходить на комплект. Редактор додає поля, потрібні в цих формах: ім’я каною, дату народження, мотивацію та інші. Те, що ти туди вводиш, ніколи не надсилається ні до ШІ, ні до публічного репозиторію GitHub.',
 };

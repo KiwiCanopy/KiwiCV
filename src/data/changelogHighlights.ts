@@ -4,6 +4,7 @@ import {
   Cloud,
   Code,
   Download,
+  Files,
   FolderOpen,
   Globe,
   GripVertical,
@@ -78,6 +79,8 @@ export const HIGHLIGHT_STYLES: Record<string, HighlightStyle> = {
   job_posting_link: { icon: Link, token: 'brand' },
   // Signature: the glyph of the signature dialog itself (#103, owner 2026-11-12).
   signatures: { icon: Signature, token: 'brand' },
+  // Two sheets: a Japanese application is two documents.
+  japanese_applications: { icon: Files, token: 'brand' },
 };
 
 export const getHighlightStyle = (id: string): HighlightStyle =>

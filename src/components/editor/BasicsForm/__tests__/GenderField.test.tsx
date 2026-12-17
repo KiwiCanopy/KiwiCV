@@ -28,3 +28,13 @@ it('fills an answer in one tap, clears it with a second, and keeps free text ope
   await user.click(screen.getByRole('button', { name: /男/ }));
   expect(field.value).toBe('男');
 });
+
+it('shows a typed answer as chosen before its button is tapped', async () => {
+  const user = userEvent.setup();
+  render(<Harness />);
+  const male = screen.getByRole('button', { name: /男/ });
+
+  await user.type(screen.getByRole('textbox'), '男 ');
+  expect(male.getAttribute('aria-pressed')).toBe('true');
+  expect(screen.getByRole('group', { name: /./ }).contains(male)).toBe(true);
+});

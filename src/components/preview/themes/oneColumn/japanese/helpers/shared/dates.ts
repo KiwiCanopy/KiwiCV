@@ -53,14 +53,41 @@ export const isFuture = (value: string, today: Date): boolean => {
   return !!date && monthIndex(date) > monthIndex(toFormDate(today));
 };
 
-/** Whether `start` is no later than the month after `end`; without both months, the year decides. */
+interface Span {
+  startDate: string;
+  endDate: string;
+}
+
+/** The latest month a date can mean: a bare year runs to December. */
+const lastMonthIndex = (date: FormDate): number =>
+  Number(date.year) * 12 + Number(date.month || 12);
+
+/** Whether `start` can be no later than the month after `end`, as far as the known months allow. */
 export const follows = (end: string, start: string): boolean => {
   if (isOngoingEndDate(end)) return true;
   const from = parseFormDate(end);
   const to = parseFormDate(start);
-  if (!from || !to) return false;
-  if (!from.month || !to.month) return Number(to.year) <= Number(from.year);
-  return monthIndex(to) - monthIndex(from) <= 1;
+  return !!from && !!to && monthIndex(to) - lastMonthIndex(from) <= 1;
+};
+
+/**
+ * Whether `span` can lie between `end` and the start of `next` in a later year,
+ * reaching the year of that start. One still running, or running past the end of
+ * `next`, cannot; within one year a second role is likelier than a return.
+ */
+export const bridges = (span: Span, end: string, next: Span, today: Date): boolean => {
+  const [from, to] = [parseFormDate(end), parseFormDate(next.startDate)];
+  const until = parseFormDate(next.endDate);
+  const [first, last] = [parseFormDate(span.startDate), parseFormDate(span.endDate)];
+  if (!from || !to || !first || !last || (from.month && to.month)) return false;
+  if (from.year === to.year) return false;
+  if (isFuture(span.endDate, today) && !isFuture(next.startDate, today)) return false;
+  if (until && monthIndex(last) > lastMonthIndex(until)) return false;
+  return (
+    last.year === to.year &&
+    lastMonthIndex(first) >= monthIndex(from) &&
+    monthIndex(last) <= lastMonthIndex(to)
+  );
 };
 
 /** The later of two end dates; an ongoing one is the latest there is. */
@@ -70,15 +97,55 @@ export const laterEnd = (a: string, b: string): string => {
   return first && second && monthIndex(first) > monthIndex(second) ? a : b;
 };
 
+/**
+ * Where a bare start year sorts: with the last of `ends` known to fall in that
+ * year by now, since a new job rarely starts before the old one is left. Never
+ * past the entry's own end.
+ */
+export const placeBareStart = (
+  start: string,
+  end: string,
+  ends: readonly string[],
+  today: Date,
+): string => {
+  const from = parseFormDate(start);
+  if (!from || from.month) return start;
+  const until = parseFormDate(end);
+  return ends.reduce((latest, candidate) => {
+    const date = parseFormDate(candidate);
+    if (!date?.month || date.year !== from.year || isFuture(candidate, today)) return latest;
+    if (until?.month && monthIndex(until) < monthIndex(date)) return latest;
+    return laterEnd(latest, candidate);
+  }, start);
+};
+
 export type EndState = 'ongoing' | 'future' | 'past';
 
 /**
  * Where an end date lies against the current month. The same month counts as
- * past; the current year without a month does not, as it may still lie ahead.
+ * past. The current year without a month may still lie ahead, unless one of
+ * `others` is sure to have begun in it after this entry did and is still running.
  */
-export const endState = (end: string, today: Date): EndState => {
-  if (isOngoingEndDate(end)) return 'ongoing';
-  const date = parseFormDate(end);
-  const isOpenYear = !!date && !date.month && Number(date.year) === today.getFullYear();
-  return isOpenYear || isFuture(end, today) ? 'future' : 'past';
+export const endState = (
+  { startDate, endDate }: Span,
+  others: readonly Span[],
+  today: Date,
+): EndState => {
+  if (isOngoingEndDate(endDate)) return 'ongoing';
+  if (isFuture(endDate, today)) return 'future';
+  const date = parseFormDate(endDate);
+  if (!date || date.month || Number(date.year) !== today.getFullYear()) return 'past';
+  const from = parseFormDate(startDate);
+  const hasSuccessor = others.some((other) => {
+    const next = parseFormDate(other.startDate);
+    return (
+      !!from &&
+      !!next &&
+      next.year === date.year &&
+      !isFuture(other.startDate, today) &&
+      monthIndex(next) > lastMonthIndex(from) &&
+      (isOngoingEndDate(other.endDate) || isFuture(other.endDate, today))
+    );
+  });
+  return hasSuccessor ? 'past' : 'future';
 };

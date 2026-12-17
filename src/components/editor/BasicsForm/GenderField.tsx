@@ -28,11 +28,17 @@ export function GenderField({ value, onChange }: GenderFieldProps) {
       value={value}
       onChange={handleChange}
       onBlur={trimOnBlur(handleChange)}
+      // A button must know a typed answer before the tap that presses it.
+      liveUpdate
       className="pr-24"
       suffix={
-        <span className="-mr-1.5 flex gap-1">
+        <span
+          role="group"
+          aria-label={t('editor.japanese_form.gender')}
+          className="-mr-1.5 flex gap-1"
+        >
           {options.map(({ answer, meaning }) => {
-            const isSelected = value === answer;
+            const isSelected = value.trim() === answer;
             const name = meaning === answer ? answer : `${answer} (${meaning})`;
             return (
               <button

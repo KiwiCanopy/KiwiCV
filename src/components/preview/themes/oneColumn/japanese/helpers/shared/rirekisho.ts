@@ -1,12 +1,14 @@
 import { FORM_TEXT } from '@/components/preview/themes/oneColumn/japanese/helpers/shared/constants';
 import {
   ageOn,
+  bridges,
   endState,
   follows,
   formatFormDate,
   isFuture,
   laterEnd,
   parseFormDate,
+  placeBareStart,
   sortOldestFirst,
   toFormDate,
 } from '@/components/preview/themes/oneColumn/japanese/helpers/shared/dates';
@@ -62,8 +64,11 @@ const note = (content: string, align?: FormRow['align']): FormRow => ({
 /** A postgraduate course is completed (修了), not graduated from (卒業). */
 const POSTGRADUATE_DEGREE = /修士|博士|\b(?:master(?:'?s)?|doctor(?:ate)?|ph\.?\s?d)\b/i;
 /** Case-sensitive, so a lowercase word never reads as a degree. */
-const MASTER_ABBREVIATION = /\b(?:M\.?\s?(?:A|S|B\.?A|Sc|Eng|Ed|Phil)|LL\.?M)\b/;
+const MASTER_ABBREVIATION = /\b(?:M\.?\s?(?:A|S|[BFP]\.?A|P\.?[HP]|Sc|Eng|Ed|Phil|Res)|LL\.?M)\b/;
 const POSTGRADUATE_SCHOOL = '大学院';
+
+const employerOf = (item: ResumeData['work'][number]): string =>
+  text(item.name) || text(item.position);
 
 const educationRows = (items: ResumeData['education'], today: Date): FormRow[] =>
   sortOldestFirst(items, (item) => item.startDate || item.endDate).flatMap((item) => {
@@ -84,7 +89,12 @@ const educationRows = (items: ResumeData['education'], today: Date): FormRow[] =
     // A full-width bracket carries its own trailing space.
     const closing = withDegree || `${label}\u3000`;
     const rows = item.startDate ? [row(item.startDate, `${label}\u3000${FORM_TEXT.enrolled}`)] : [];
-    switch (endState(item.endDate, today)) {
+    // Only another school proves it ended; a job may be a student's, and the form would claim a degree.
+    const others = items.filter(
+      (other) =>
+        other !== item && (text(other.institution) || text(other.area) || text(other.studyType)),
+    );
+    switch (endState(item, others, today)) {
       case 'ongoing':
         return [...rows, note(`${closing}${FORM_TEXT.studying}`)];
       case 'future':
@@ -116,14 +126,24 @@ interface Employment {
  * One span per unbroken employment. A promotion is often entered as a second
  * job at the same company, and two spans would state a resignation.
  */
-const employments = (items: ResumeData['work']): Employment[] => {
+const employments = (items: ResumeData['work'], today: Date): Employment[] => {
   const spans: Employment[] = [];
   for (const item of sortOldestFirst(items, (entry) => entry.startDate || entry.endDate)) {
-    const company = text(item.name) || text(item.position);
+    const company = employerOf(item);
     if (!company) continue;
     const { startDate, endDate } = item;
     const previous = spans.filter((span) => span.company === company).at(-1);
-    if (previous && startDate && follows(previous.endDate, startDate)) {
+    const isUnbroken =
+      !!previous?.startDate &&
+      !!startDate &&
+      follows(previous.endDate, startDate) &&
+      !items.some(
+        (other) =>
+          !!employerOf(other) &&
+          employerOf(other) !== company &&
+          bridges(other, previous.endDate, item, today),
+      );
+    if (isUnbroken) {
       previous.endDate = laterEnd(previous.endDate, endDate);
     } else {
       spans.push({ company, startDate, endDate });
@@ -139,7 +159,22 @@ const employments = (items: ResumeData['work']): Employment[] => {
  */
 const workRows = (items: ResumeData['work'], today: Date): FormRow[] => {
   let isEmployed = false;
-  const rows = employments(items).flatMap(({ company, startDate, endDate }) => {
+  const spans = employments(items, today);
+  const placed = spans.map((span) => {
+    const others = spans.filter((other) => other !== span);
+    const ends = others.map(({ endDate }) => endDate);
+    return {
+      ...span,
+      startsAt: placeBareStart(span.startDate, span.endDate, ends, today),
+      state: endState(span, others, today),
+    };
+  });
+  // Of two that start together, the one that ended first comes first.
+  const ordered = sortOldestFirst(
+    sortOldestFirst(placed, ({ endDate }) => endDate),
+    ({ startsAt, endDate }) => startsAt || endDate,
+  );
+  const rows = ordered.flatMap(({ company, startDate, startsAt, endDate, state }) => {
     const entry = (date: string, event: string, isAhead = false) => ({
       date,
       isAhead,
@@ -147,10 +182,9 @@ const workRows = (items: ResumeData['work'], today: Date): FormRow[] => {
     });
     if (!startDate && !endDate) return [{ date: '', isAhead: false, row: note(company) }];
     if (isFuture(startDate, today)) return [entry(startDate, FORM_TEXT.joining, true)];
-    const state = endState(endDate, today);
     if (state === 'ongoing') isEmployed = true;
     return [
-      ...(startDate ? [entry(startDate, FORM_TEXT.joined)] : []),
+      ...(startDate ? [{ ...entry(startDate, FORM_TEXT.joined), date: startsAt }] : []),
       ...(state === 'ongoing'
         ? []
         : [
@@ -161,7 +195,7 @@ const workRows = (items: ResumeData['work'], today: Date): FormRow[] => {
                 state === 'future',
               ),
               // A bare end year sorts as January, ahead of a joining row later that year.
-              date: startDate ? laterEnd(startDate, endDate) : endDate,
+              date: startDate ? laterEnd(startsAt, endDate) : endDate,
             },
           ]),
     ];

@@ -60,7 +60,7 @@ export const useResumeStore = create<ResumeStore>()(
     })),
     {
       name: 'resume-storage',
-      version: 10,
+      version: 11,
       storage: statusTrackingStorage,
       partialize: (state: ResumeStore) => {
         // Exclude transient states and functions from persistence

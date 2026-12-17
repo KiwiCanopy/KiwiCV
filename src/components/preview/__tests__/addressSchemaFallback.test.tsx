@@ -8,6 +8,7 @@ import { getBoundFormatters } from '@/components/preview/themes/shared';
 import { formatFullAddress } from '@/components/preview/themes/shared/address';
 import { NO_SIGNATURE } from '@/components/preview/themes/shared/signature';
 import { useResumeStore } from '@/store/resume/useResumeStore';
+import { ADDRESS_THEMES } from '@/test/formThemes';
 import { buildSingleItemResume } from '@/test/singleItemResume';
 import type { ResumeData } from '@/types/resume';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -148,7 +149,7 @@ describe.each([
    * pass this. It stays because it is the cheap check that fails first when the
    * whole channel dies.
    */
-  it.each(ALL_THEME_IDS)('%s renders a resolvable schema differently', (themeId) => {
+  it.each(ADDRESS_THEMES)('%s renders a resolvable schema differently', (themeId) => {
     expect(render(themeId, RESOLVABLE)).not.toBe(render(themeId, DEFAULT_MODE));
   });
 
@@ -164,7 +165,7 @@ describe.each([
    * default-mode orderings runs, so a fake one would silently test a different
    * branch than the app takes.
    */
-  it.each(ALL_THEME_IDS)('%s honours the schema at every address site', (themeId) => {
+  it.each(ADDRESS_THEMES)('%s honours the schema at every address site', (themeId) => {
     const data = withSchema(themeId, RESOLVABLE);
     data.basics.location = {
       address: 'ZQADDR',
@@ -192,7 +193,7 @@ describe('the address schema comes from the rendered résumé, not the store', (
    * landing-page hero and the HTML export rendering demo or exported data by the
    * visitor's own stored rule.
    */
-  it.each(ALL_THEME_IDS)('%s ignores a conflicting schema in the store', (themeId) => {
+  it.each(ADDRESS_THEMES)('%s ignores a conflicting schema in the store', (themeId) => {
     // Baselines, store and data agreeing.
     useResumeStore.setState({ resume: withSchema(themeId, RESOLVABLE) });
     const customHtml = renderTheme(themeId, RESOLVABLE);

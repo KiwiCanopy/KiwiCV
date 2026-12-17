@@ -35,6 +35,7 @@ export function sanitizeResumeData(data) {
     '_isNew',
     'recipient',
     'draftedFor',
+    'japaneseForm', // birth date and gender
     'outdated',
     'location',
     'passthrough',

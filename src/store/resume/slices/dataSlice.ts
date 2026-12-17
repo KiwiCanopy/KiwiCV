@@ -1,7 +1,12 @@
 import { type ResumeStore } from '@/store/resume/types';
 import { applySectionPlacement, sanitizePageBreaks } from '@/store/resume/utils';
 import { useImportWarningsStore } from '@/store/ui/useImportWarningsStore';
-import { type ResumeData, createDefaultCoverLetter, initialResumeState } from '@/types/resume';
+import {
+  type ResumeData,
+  createDefaultCoverLetter,
+  createDefaultJapaneseForm,
+  initialResumeState,
+} from '@/types/resume';
 import { createEmptyItem } from '@/utils/items';
 import { detectBrowserLanguage } from '@/utils/language';
 import { ALL_SECTION_KEYS } from '@/utils/layout/constants';
@@ -41,6 +46,7 @@ export interface DataSlice {
   };
   updateBasics: (basics: Partial<ResumeData['basics']>) => void;
   updateCoverLetter: (coverLetter: Partial<ResumeData['coverLetter']>) => void;
+  updateJapaneseForm: (form: Partial<ResumeData['japaneseForm']>) => void;
   updateMeta: (meta: Partial<ResumeData['meta']>) => void;
   /** Deletes one pass-through block; a no-op for a key that is not kept. */
   removePassthroughBlock: (key: string) => void;
@@ -211,6 +217,11 @@ export const createDataSlice: StateCreator<
         updatedSections.coverLetter = currentResume.coverLetter;
       }
 
+      updatedSections.japaneseForm =
+        JSON.stringify(currentResume.japaneseForm) === JSON.stringify(sanitizedData.japaneseForm)
+          ? currentResume.japaneseForm
+          : sanitizedData.japaneseForm;
+
       // Replaced wholesale like `coverLetter`: an import brings its own sections.
       updatedSections.customSections =
         JSON.stringify(currentResume.customSections) ===
@@ -331,6 +342,15 @@ export const createDataSlice: StateCreator<
         state.resume.coverLetter = createDefaultCoverLetter();
       }
       Object.assign(state.resume.coverLetter, coverLetter);
+    }),
+
+  updateJapaneseForm: (form) =>
+    set((state) => {
+      state.resume.japaneseForm = {
+        ...createDefaultJapaneseForm(),
+        ...state.resume.japaneseForm,
+        ...form,
+      };
     }),
 
   updateMeta: (meta) =>

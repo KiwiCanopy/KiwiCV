@@ -6,6 +6,7 @@ import { SERIALIZERS } from '@/components/preview/ThemeSerializers';
 import { ALL_THEME_IDS } from '@/components/preview/themeIds';
 import { NO_SIGNATURE } from '@/components/preview/themes/shared/signature';
 import { getBoundFormatters } from '@/components/preview/themes/shared/translations';
+import { SECTION_THEMES } from '@/test/formThemes';
 import { buildSingleItemResume } from '@/test/singleItemResume';
 import { describe, expect, it } from 'vitest';
 
@@ -31,14 +32,14 @@ const render = (themeId: (typeof ALL_THEME_IDS)[number], sentinelIn: 'passthroug
   return { html, typst: SERIALIZERS[themeId](data, NO_SIGNATURE) };
 };
 
-describe('pass-through data in the 12 themes', () => {
+describe('pass-through data in every theme', () => {
   it.each(ALL_THEME_IDS)('%s renders none of it, in the preview or the PDF', (themeId) => {
     const { html, typst } = render(themeId, 'passthrough');
     expect(html).not.toContain(SENTINEL);
     expect(typst).not.toContain(SENTINEL);
   });
 
-  it.each(ALL_THEME_IDS)('%s would show the sentinel if it were a rendered field', (themeId) => {
+  it.each(SECTION_THEMES)('%s would show the sentinel if it were a rendered field', (themeId) => {
     const { html, typst } = render(themeId, 'summary');
     expect(html).toContain(SENTINEL);
     expect(typst).toContain(SENTINEL);

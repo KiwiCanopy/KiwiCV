@@ -326,8 +326,8 @@ describe('buildCoverLetterTypst', () => {
 
 describe('theme serializers', () => {
   const serializers = Object.entries(SERIALIZERS);
-  it('covers all 12 themes', () => {
-    expect(serializers).toHaveLength(12);
+  it('covers every theme', () => {
+    expect(serializers).toHaveLength(15);
   });
 
   it.each(serializers)('%s: emits no cover letter when disabled', (_name, serialize) => {

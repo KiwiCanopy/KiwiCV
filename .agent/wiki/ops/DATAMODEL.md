@@ -8,10 +8,10 @@ Follow this workflow whenever you make structural changes to `ResumeData` or `Re
 
 Two different "versions" are in play and they are **not** the same thing:
 
-| Version                     | Where               | Bumped by                                          | Governs                                           |
-| --------------------------- | ------------------- | -------------------------------------------------- | ------------------------------------------------- |
-| **Persist version** (now 9) | `useResumeStore.ts` | You, by hand, when the stored shape changes        | Reshaping data already in a user's `localStorage` |
-| **App version**             | `package.json`      | `scripts/release.cjs:145` during `npm run release` | The release, the changelog, the model snapshot    |
+| Version                      | Where               | Bumped by                                          | Governs                                           |
+| ---------------------------- | ------------------- | -------------------------------------------------- | ------------------------------------------------- |
+| **Persist version** (now 11) | `useResumeStore.ts` | You, by hand, when the stored shape changes        | Reshaping data already in a user's `localStorage` |
+| **App version**              | `package.json`      | `scripts/release.cjs:145` during `npm run release` | The release, the changelog, the model snapshot    |
 
 A structural change to `ResumeData` needs a **persist** bump plus a migration step. It does not by itself need an app-version bump — the release process handles that. See [code/STATE.md](../code/STATE.md) for the full store architecture.
 
@@ -39,7 +39,7 @@ A structural change to `ResumeData` needs a **persist** bump plus a migration st
 
 This is the step that actually protects existing users, and the one this page omitted until 2026-07-24.
 
-- Increment `version` in `useResumeStore.ts` (currently **10**).
+- Increment `version` in `useResumeStore.ts` (currently **11**).
 - Add a step to `migrateResumeStore` in `src/store/resume/migrations.ts`. Steps are written `if (version <= N)` — **not** `=== N` — so a store several versions behind runs every step in order. The ladder today:
 
   | Step            | Does                                                                                        |
@@ -53,6 +53,7 @@ This is the step that actually protects existing users, and the one this page om
   | `version <= 7`  | Lifts `passthrough.customSections` into `customSections`, then seeds `[]`                   |
   | `version <= 8`  | Folds `basics.imageVisible: false` into `hiddenIds` as `basics:image`, then drops the field |
   | `version <= 9`  | Drops `isOriginalActive` from every pending `ai.suggestions` entry                          |
+  | `version <= 10` | Lifts `passthrough.japaneseForm` into `japaneseForm`, then fills missing fields with `''`   |
 
   There is deliberately **no `version <= 3` block** — v3 → v4 needed no data change. A gap in the ladder is not a missing step.
 
@@ -72,7 +73,7 @@ You normally **do not run this by hand**: `scripts/release.cjs:222` runs it as p
 
 ### 6. Audit Theme Serializers
 
-- If the prop structure changed, audit all 12 themes — each is an HTML component plus a Typst serializer. See [code/THEME_SYSTEM.md](../code/THEME_SYSTEM.md).
+- If the prop structure changed, audit every theme — each is an HTML component plus a Typst serializer. See [code/THEME_SYSTEM.md](../code/THEME_SYSTEM.md).
 - Ensure section components receive and handle the new props.
 
 ### 7. Final Verification
@@ -98,6 +99,26 @@ in `order`, `hiddenSections`, `pageBreaks` and `hiddenIds` (`custom:<id>:<vId>`)
   (`customSectionsSlice.ts`).
 - `customSections` is not in `ALL_SECTION_KEYS` or `EMPTY_ITEM_FIELDS` — it holds
   sections, not entries — and is excluded from `ArraySectionKeys` explicitly.
+
+## `japaneseForm`: personal fields one country's forms ask for
+
+`ResumeData.japaneseForm` holds what a rirekisho asks and no other CV does: name
+and address readings, birth date, gender, a separate contact address, motivation,
+self-promotion and requests. Required and backfilled (`createDefaultJapaneseForm`),
+like `coverLetter`.
+
+- **Never sent to AI.** Birth date and gender are data no prompt needs, so the key
+  is in both `keysToStrip` lists; `aiSanitizerParity.test.ts` pins it.
+- **Never in a public GitHub repo** (owner, 2026-12-17): the `reduced` JSON tier drops the
+  block, and `withoutJapaneseForm` blanks it in the PDF and HTML pushed beside it. A hosted
+  page is treated as public even while its repo is private. The full export and the user's own
+  Drive or GitHub backup carry it.
+- **Rendered by the Japanese forms only.** The keirekisho prints `selfPromotion`, the
+  rirekisho the other fields, the set all of them. The editor shows the fields when
+  the CV language is Japanese or a Japanese form is active; switching away hides
+  them and keeps the values.
+- **Filled values make a CV non-empty** (`isResumeEmpty`), so placeholder content
+  never replaces a form someone has started.
 
 ## Pass-through: a holding area, not a destination
 

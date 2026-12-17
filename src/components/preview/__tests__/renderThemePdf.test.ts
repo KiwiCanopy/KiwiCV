@@ -6,6 +6,7 @@ import { getSignatureFace } from '@/components/preview/themes/shared/signature';
 import { COVER_LETTER_MAX_WORDS } from '@/constants/ai';
 import { type StoredSignature, signatureCompileInputs } from '@/store/signature/useSignatureStore';
 import { PLACEHOLDER_LETTER_EN, buildLetterResume } from '@/test/coverLetterProse';
+import { buildJapaneseResume } from '@/test/japaneseResume';
 import { buildPlaceholderResume } from '@/test/placeholderResume';
 import { buildRealExportResume } from '@/test/realExportResume';
 import { buildSingleItemResume } from '@/test/singleItemResume';
@@ -98,6 +99,13 @@ const FIXTURES: Record<string, (themeId: string) => ResumeData> = {
   single: buildSingleItemResume,
   placeholder: buildPlaceholderResume,
   real: buildRealExportResume,
+  // A filled Japanese application; `RENDER_JOBS` sets the number of employers,
+  // `RENDER_HIGHLIGHTS` the length of the current one.
+  japanese: (themeId) =>
+    buildJapaneseResume(themeId, {
+      jobs: Number(process.env.RENDER_JOBS) || undefined,
+      highlights: Number(process.env.RENDER_HIGHLIGHTS) || undefined,
+    }),
   // The two cover-letter shapes, for looking at the letter page rather than the
   // résumé: `letter-long` fills the letter page, `letter-classic` selects the
   // DIN 5008 branch. Everything else about them is the `single` fixture.
@@ -182,7 +190,10 @@ describe.skipIf(!theme)('render a theme to scratch/', () => {
     const themeId = theme as (typeof ALL_THEME_IDS)[number];
     const resume = FIXTURES[fixture](themeId);
 
-    await initTypstCompiler({ signatureFaces: !!signatureEnv });
+    await initTypstCompiler({
+      signatureFaces: !!signatureEnv,
+      cjk: ['ja', 'zh'].includes(resume.meta.theme.locale ?? ''),
+    });
     const signature = signatureCompileInputs(renderSignature());
     await mapImages(signature.images);
     // The same two steps the render worker runs: the serializers emit

@@ -9,6 +9,7 @@ import {
   ALL_SECTION_LABEL_KEYS,
   getBoundFormatters,
 } from '@/components/preview/themes/shared/translations';
+import { rendersEverySection } from '@/test/formThemes';
 import { buildSingleItemResume } from '@/test/singleItemResume';
 import { PLACEMENT_RUNS, type Placement, applyPlacement } from '@/test/themePlacements';
 import type { ResumeData } from '@/types/resume';
@@ -201,7 +202,7 @@ describe('the preview and the export agree about what a section is called', () =
 describe('the sweep can actually see the headings it compares', () => {
   it('sweeps the whole derived inventory', () => {
     expect(ALL_SECTION_KEYS.length).toBe(12);
-    expect(PLACEMENT_RUNS).toHaveLength(18);
+    expect(PLACEMENT_RUNS).toHaveLength(21);
     expect(ALL_SECTION_LABEL_KEYS).toHaveLength(15);
     // `customSection` heads only an untitled custom section; customSectionRendering.test.ts covers it.
     expect(LABEL_ONLY_KEYS).toEqual(['about', 'contact', 'customSection']);
@@ -241,7 +242,7 @@ describe('the sweep can actually see the headings it compares', () => {
    * legitimately prints no heading for a section or two without letting a
    * wholesale regression through.
    */
-  it.each(PLACEMENT_RUNS)(
+  it.each(PLACEMENT_RUNS.filter(([id]) => rendersEverySection(id)))(
     '%s (%s) carries most section labels into both outputs',
     (id, placement) => {
       expect(outcomeFor(id, placement).both).toBeGreaterThanOrEqual(8);

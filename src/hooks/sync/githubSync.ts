@@ -14,7 +14,7 @@ import { wrapBackupJson, writeCachedPostingUrl } from '@/utils/applicationMeta';
 import { getCleanProjectName, getProjectFilename, normalizeHostingPath } from '@/utils/export';
 import { generateThemedHTML } from '@/utils/html-generator';
 import { stringifyResume } from '@/utils/passthrough';
-import { getPublicBackupData } from '@/utils/resume-export';
+import { getPublicBackupData, withoutJapaneseForm } from '@/utils/resume-export';
 
 export const performGitHubSync = async (
   params: SyncParams,
@@ -88,13 +88,19 @@ export const performGitHubSync = async (
       // ⚠️ The one second compile: a repo anyone can read gets the PDF without the
       // cover letter, whose recipient is a third party (owner 2026-10-05), and
       // without the signature, which a public file would hand to anyone (#103).
+      // Japanese form details such as the birth date stay out of PDF and HTML alike.
+      const publicResume = withoutJapaneseForm(resume);
+      const hasFormDetails = publicResume !== resume;
       const repoPdf =
         artifacts.pdf &&
         !isPrivateRepo &&
-        (resume.coverLetter?.enabled || useSignatureStore.getState().signature)
+        (resume.coverLetter?.enabled || hasFormDetails || useSignatureStore.getState().signature)
           ? (
               await buildExportArtifacts({
-                resume: { ...resume, coverLetter: { ...resume.coverLetter, enabled: false } },
+                resume: {
+                  ...publicResume,
+                  coverLetter: { ...resume.coverLetter, enabled: false },
+                },
                 projectName: backupFileName,
                 formats: { html: false },
                 signature: null,
@@ -120,7 +126,11 @@ export const performGitHubSync = async (
 
       // 2. Include HTML
       if (artifacts.html) {
-        filesToPush.push({ path: 'index.html', content: artifacts.html });
+        const html =
+          !isPrivateRepo && hasFormDetails
+            ? await generateThemedHTML(publicResume, cleanFolderName)
+            : artifacts.html;
+        filesToPush.push({ path: 'index.html', content: html });
       }
 
       // PUSH DELIVERABLES (PDF/HTML) to exports/{cleanFolderName}/
@@ -150,8 +160,12 @@ export const performGitHubSync = async (
       // Reuse the run's HTML when there is one — publishing alongside the
       // repository destination must not render the document a second time. The
       // standalone Backup-button path still has none and renders its own.
+      // A hosted page is public whatever the repo is now, so it never carries
+      // the Japanese form details.
+      const publicResume = withoutJapaneseForm(resume);
+      const reusableHtml = publicResume === resume ? params.artifacts?.html : null;
       const html =
-        params.artifacts?.html ?? (await generateThemedHTML(resume, getProjectFilename(resume)));
+        reusableHtml ?? (await generateThemedHTML(publicResume, getProjectFilename(resume)));
       const hostingPath = normalizeHostingPath(resume.meta.export.hostingPath);
       await gh.pushFile(
         owner,

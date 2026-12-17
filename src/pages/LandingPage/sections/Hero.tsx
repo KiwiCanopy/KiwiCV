@@ -4,9 +4,8 @@ import { SegmentedToggle } from '@/components/ui/SegmentedToggle';
 import { useTranslation } from '@/hooks/useTranslation';
 import { HeroGraphic } from '@/pages/LandingPage/sections/components/HeroGraphic';
 import {
-  DEFAULT_HERO_THEME,
-  HERO_THEMES,
   type HeroThemeName,
+  heroThemesFor,
 } from '@/pages/LandingPage/sections/components/heroThemes';
 import { ArrowRight, FileInput, Palette } from 'lucide-react';
 
@@ -18,8 +17,11 @@ interface HeroProps {
 }
 
 export function Hero({ hasCv, onCreate, onImport }: HeroProps) {
-  const { t } = useTranslation();
-  const [heroTheme, setHeroTheme] = useState<HeroThemeName>(DEFAULT_HERO_THEME);
+  const { t, language } = useTranslation();
+  const heroThemes = heroThemesFor(language);
+  const [pickedTheme, setHeroTheme] = useState<HeroThemeName | null>(null);
+  // A pick the new page language does not offer falls back to its default.
+  const heroTheme = pickedTheme && heroThemes.includes(pickedTheme) ? pickedTheme : heroThemes[0];
 
   // ⚠️ The vertical padding is asymmetric on phones ONLY: `pt-6 pb-14`. Below
   // `sm` the bar above this hero is the blended logo bar (`MainLayout`), so the
@@ -110,7 +112,7 @@ export function Hero({ hasCv, onCreate, onImport }: HeroProps) {
               value={heroTheme}
               onChange={setHeroTheme}
               className="w-full max-w-[20rem]"
-              options={HERO_THEMES.map((name) => ({
+              options={heroThemes.map((name) => ({
                 value: name,
                 label: t(`themes.names.${name}`),
               }))}

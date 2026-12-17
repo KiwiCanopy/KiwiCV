@@ -1,6 +1,6 @@
 import { paletteIconFills } from '@/components/preview/ThemeRegistry';
 import { SERIALIZERS } from '@/components/preview/ThemeSerializers';
-import { ALL_THEME_IDS } from '@/components/preview/themeIds';
+import { ALL_THEME_IDS, isJapaneseForm } from '@/components/preview/themeIds';
 import { serializeIconsMap } from '@/components/preview/themes/shared/iconSerializer';
 import {
   NO_SIGNATURE,
@@ -77,7 +77,10 @@ describe('the signature in the compiled PDF', () => {
           text: 'Jane Doe',
         });
         // Twice: the fixture's letter is on, so the CV footer and the letter footer.
-        expect(markup.split(signatureFontDirective(face)).length - 1).toBe(2);
+        // A Japanese form has no CV footer.
+        expect(markup.split(signatureFontDirective(face)).length - 1).toBe(
+          isJapaneseForm(themeId) ? 1 : 2,
+        );
         expect(latin1(pdf), face.family).toContain(postscriptName(face.family));
       }
 

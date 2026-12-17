@@ -6,6 +6,7 @@ import { SERIALIZERS } from '@/components/preview/ThemeSerializers';
 import { ALL_THEME_IDS, THEME_LAYOUTS, type ThemeId } from '@/components/preview/themeIds';
 import { NO_SIGNATURE } from '@/components/preview/themes/shared/signature';
 import { getBoundFormatters } from '@/components/preview/themes/shared/translations';
+import { SECTION_THEMES } from '@/test/formThemes';
 import { buildSingleItemResume } from '@/test/singleItemResume';
 import type { ResumeData } from '@/types/resume';
 import { describe, expect, it } from 'vitest';
@@ -69,7 +70,7 @@ function render(themeId: ThemeId, data: ResumeData) {
   };
 }
 
-const RUNS = ALL_THEME_IDS.flatMap((themeId) =>
+const RUNS = SECTION_THEMES.flatMap((themeId) =>
   THEME_LAYOUTS[themeId] === 'two-column'
     ? (['main', 'sidebar'] as const).map((column) => ({ themeId, column }))
     : [{ themeId, column: 'main' as const }],

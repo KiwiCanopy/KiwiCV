@@ -135,6 +135,18 @@ export const COVER_LETTER_PAGE_WORDS: LetterCapacityTable = {
     themed: { both: 780, sender: 835, recipient: 815, none: 870 },
     classic: { both: 525, sender: 525, recipient: 525, none: 865 },
   },
+  japanese_set: {
+    themed: { both: 455, sender: 505, recipient: 470, none: 525 },
+    classic: { both: 320, sender: 320, recipient: 320, none: 545 },
+  },
+  rirekisho: {
+    themed: { both: 455, sender: 505, recipient: 470, none: 525 },
+    classic: { both: 320, sender: 320, recipient: 320, none: 545 },
+  },
+  shokumu_keirekisho: {
+    themed: { both: 455, sender: 505, recipient: 470, none: 525 },
+    classic: { both: 320, sender: 320, recipient: 320, none: 545 },
+  },
 };
 
 /**
@@ -223,6 +235,18 @@ export const COVER_LETTER_PAGE_CHARS: LetterCapacityTable = {
   timeless: {
     themed: { both: 2040, sender: 2140, recipient: 2080, none: 2240 },
     classic: { both: 1120, sender: 1120, recipient: 1120, none: 1920 },
+  },
+  japanese_set: {
+    themed: { both: 1120, sender: 1230, recipient: 1180, none: 1280 },
+    classic: { both: 800, sender: 800, recipient: 800, none: 1380 },
+  },
+  rirekisho: {
+    themed: { both: 1120, sender: 1230, recipient: 1180, none: 1280 },
+    classic: { both: 800, sender: 800, recipient: 800, none: 1380 },
+  },
+  shokumu_keirekisho: {
+    themed: { both: 1120, sender: 1230, recipient: 1180, none: 1280 },
+    classic: { both: 800, sender: 800, recipient: 800, none: 1380 },
   },
 };
 

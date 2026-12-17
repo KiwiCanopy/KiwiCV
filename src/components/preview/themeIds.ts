@@ -43,11 +43,14 @@
 export const ALL_THEME_IDS = [
   'elegant',
   'foggy',
+  'japanese_set',
   'javascript',
   'lunar',
   'misty',
   'plain',
   'plain2',
+  'rirekisho',
+  'shokumu_keirekisho',
   'skyline',
   'soft',
   'stackoverflow',
@@ -78,17 +81,43 @@ export type ThemeLayout = 'one-column' | 'two-column';
 export const THEME_LAYOUTS = {
   elegant: 'one-column',
   foggy: 'two-column',
+  japanese_set: 'one-column',
   javascript: 'one-column',
   lunar: 'two-column',
   misty: 'two-column',
   plain: 'one-column',
   plain2: 'one-column',
+  rirekisho: 'one-column',
+  shokumu_keirekisho: 'one-column',
   skyline: 'two-column',
   soft: 'two-column',
   stackoverflow: 'one-column',
   swiss_grid: 'two-column',
   timeless: 'one-column',
 } as const satisfies Record<ThemeId, ThemeLayout>;
+
+/**
+ * Themes that are one country's document, with the CV language they need. Keyed
+ * to `meta.theme.locale`, never the app's own language.
+ */
+export const THEME_CV_LANGUAGE: Partial<Record<ThemeId, 'ja'>> = {
+  japanese_set: 'ja',
+  rirekisho: 'ja',
+  shokumu_keirekisho: 'ja',
+};
+
+/** A Japanese form theme: no signature footer, and its own personal fields. */
+export const isJapaneseForm = (themeId: ThemeId): boolean => THEME_CV_LANGUAGE[themeId] === 'ja';
+
+/** Whether the picker lists a theme: the active one always stays, so it can be left. */
+export const isThemeOffered = (
+  themeId: ThemeId,
+  cvLanguage: string | undefined,
+  activeTheme: ThemeId,
+): boolean =>
+  themeId === activeTheme ||
+  THEME_CV_LANGUAGE[themeId] === undefined ||
+  THEME_CV_LANGUAGE[themeId] === cvLanguage;
 
 /**
  * The two-column ids, derived rather than re-listed.

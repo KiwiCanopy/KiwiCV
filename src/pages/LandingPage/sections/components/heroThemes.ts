@@ -15,6 +15,15 @@ import { type ThemeId } from '@/components/preview/themeIds';
  */
 export const HERO_THEMES = ['lunar', 'misty', 'timeless'] as const satisfies readonly ThemeId[];
 
-export type HeroThemeName = (typeof HERO_THEMES)[number];
+/** Japanese visitors see the two documents every application there asks for first. */
+const JAPANESE_HERO_THEMES = [
+  'rirekisho',
+  'shokumu_keirekisho',
+  'lunar',
+] as const satisfies readonly ThemeId[];
 
-export const DEFAULT_HERO_THEME: HeroThemeName = 'lunar';
+export type HeroThemeName = (typeof HERO_THEMES)[number] | (typeof JAPANESE_HERO_THEMES)[number];
+
+/** The switcher's themes for a page language; the first is the default. */
+export const heroThemesFor = (language: string): readonly [HeroThemeName, ...HeroThemeName[]] =>
+  language === 'ja' ? JAPANESE_HERO_THEMES : HERO_THEMES;

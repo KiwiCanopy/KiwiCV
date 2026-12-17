@@ -1,5 +1,10 @@
 import type { ThemeId } from '@/components/preview/themeIds';
 import { serializeToTypst as elegantSerialize } from '@/components/preview/themes/oneColumn/elegant/ElegantSerializer';
+import {
+  serializeJapaneseSet,
+  serializeKeirekiOnly,
+  serializeRirekishoOnly,
+} from '@/components/preview/themes/oneColumn/japanese/JapaneseSerializer';
 import { serializeToTypst as javascriptSerialize } from '@/components/preview/themes/oneColumn/javascript/JavaScriptSerializer';
 import { serializeToTypst as plain2Serialize } from '@/components/preview/themes/oneColumn/plain2/Plain2Serializer';
 import { serializeToTypst as plainSerialize } from '@/components/preview/themes/oneColumn/plain/PlainSerializer';
@@ -39,4 +44,7 @@ export const SERIALIZERS: Record<ThemeId, (resume: ResumeData, ctx: SerializeCon
   javascript: javascriptSerialize,
   stackoverflow: stackOverflowSerialize,
   timeless: timelessSerialize,
+  japanese_set: serializeJapaneseSet,
+  rirekisho: serializeRirekishoOnly,
+  shokumu_keirekisho: serializeKeirekiOnly,
 };

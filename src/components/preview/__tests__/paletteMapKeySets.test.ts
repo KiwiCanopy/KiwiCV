@@ -216,6 +216,7 @@ const FOUND = walk(THEMES_DIR)
 const EXPECTED: Record<string, Record<string, number>> = {
   'oneColumn/elegant/helpers/shared/constants.ts': { PALETTES: 1 },
   'oneColumn/javascript/helpers/shared/constants.ts': { PALETTES: 2 },
+  'oneColumn/japanese/helpers/shared/constants.ts': { PALETTES: 1 },
   'oneColumn/plain/helpers/shared/constants.ts': { PALETTES: 1 },
   'oneColumn/plain2/helpers/shared/constants.ts': { PALETTES: 1 },
   'oneColumn/stackoverflow/helpers/shared/constants.ts': { PALETTES: 2 },
@@ -229,7 +230,7 @@ const EXPECTED: Record<string, Record<string, number>> = {
 };
 
 describe('every palette map in a file offers the same palette ids', () => {
-  it('finds the sixteen palette maps, with the key count of each', () => {
+  it('finds the seventeen palette maps, with the key count of each', () => {
     const actual = Object.fromEntries(
       FOUND.map(({ file, maps }) => [
         file,

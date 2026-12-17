@@ -157,6 +157,20 @@ export const editor: Translations['editor'] = {
   },
   import_warnings_passthrough: 'Extra data i din fil',
   import_warnings_title: 'Importvarningar',
+  japanese_form: {
+    address_kana: 'Adress i kana',
+    birth_date: 'Födelsedatum',
+    contact_address: 'Ytterligare kontaktadress',
+    contact_phone: 'Telefon för den andra adressen',
+    contact_postal_code: 'Postnummer för den andra adressen',
+    gender: 'Kön (valfritt)',
+    hint: 'Bara de japanska mallarna visar de här uppgifterna. Tomma fält utelämnas och inget av detta skickas till AI:n eller till ett offentligt GitHub-arkiv.',
+    motivation: 'Motivation och styrkor',
+    name_kana: 'Namn i kana',
+    requests: 'Önskemål till arbetsgivaren',
+    self_promotion: 'Personlig presentation',
+    title: 'Uppgifter för japanska ansökningar',
+  },
   modules: {
     awards: {
       add_first: 'Lägg till din första utmärkelse för att visa dina framgångar',

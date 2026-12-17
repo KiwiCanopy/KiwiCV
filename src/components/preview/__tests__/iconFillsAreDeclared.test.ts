@@ -68,8 +68,8 @@ const THEME_PALETTES: [ThemeId, string][] = ALL_THEME_IDS.flatMap((themeId) =>
 );
 
 describe('every icon is painted in its palette’s declared fill', () => {
-  it('covers all forty palettes', () => {
-    expect(THEME_PALETTES).toHaveLength(40);
+  it('covers every palette', () => {
+    expect(THEME_PALETTES).toHaveLength(43);
   });
 
   it.each(THEME_PALETTES)('%s/%s', (themeId, paletteId) => {

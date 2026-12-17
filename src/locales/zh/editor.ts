@@ -150,6 +150,20 @@ export const editor: Translations['editor'] = {
   },
   import_warnings_passthrough: '文件中的额外数据',
   import_warnings_title: '导入警告',
+  japanese_form: {
+    address_kana: '地址假名',
+    birth_date: '出生日期',
+    contact_address: '其他联系地址',
+    contact_phone: '其他联系电话',
+    contact_postal_code: '其他联系地址邮编',
+    gender: '性别（可选）',
+    hint: '只有日式模板会显示这些信息。空白字段会被省略，此处内容不会发送给 AI，也不会发送到公开的 GitHub 仓库。',
+    motivation: '求职动机与个人优势',
+    name_kana: '姓名假名',
+    requests: '对雇主的期望',
+    self_promotion: '自我推荐',
+    title: '日式求职信息',
+  },
   modules: {
     awards: {
       add_first: '添加你的第一个奖项以展示你的认可度',

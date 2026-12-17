@@ -344,12 +344,14 @@ export const TYPST_FONTS = {
   sans: ['Inter', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'DejaVu Sans'],
   // Serif stack: Lora primary, Inter fallback, Noto Sans CJK for Han/Kana, DejaVu last.
   serif: ['Lora', 'Inter', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'DejaVu Sans'],
+  // The Japanese forms: JP first, or shared kanji take the Chinese glyph shapes.
+  japanese: ['Inter', 'Noto Sans CJK JP', 'Noto Sans CJK SC', 'DejaVu Sans'],
 };
 
 /**
  * Returns a string formatted as a Typst font array, e.g., '("Inter", "Noto Sans CJK SC", "Noto Sans CJK JP", "DejaVu Sans")'
  */
-export function getTypstFontList(type: 'sans' | 'serif'): string {
+export function getTypstFontList(type: keyof typeof TYPST_FONTS): string {
   const fontList = TYPST_FONTS[type];
   return '(' + fontList.map((font) => `"${font}"`).join(', ') + ')';
 }

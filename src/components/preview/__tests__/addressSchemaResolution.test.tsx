@@ -8,6 +8,7 @@ import { getBoundFormatters } from '@/components/preview/themes/shared';
 import { formatFullAddress, getCityCountry } from '@/components/preview/themes/shared/address';
 import { NO_SIGNATURE } from '@/components/preview/themes/shared/signature';
 import { ALL_ADDRESS_FIELD_KEYS } from '@/features/dashboard/design/helpers/addressSchemaTypes';
+import { ADDRESS_THEMES } from '@/test/formThemes';
 import { buildSingleItemResume } from '@/test/singleItemResume';
 import type { ResumeData } from '@/types/resume';
 import { describe, expect, it } from 'vitest';
@@ -253,7 +254,7 @@ describe.each([
 
   // Positive control, same reasoning as the unit-level one: without it a
   // serializer that emitted no address at all would pass the tests above.
-  it.each(ALL_THEME_IDS)('%s still emits a declared field', (themeId) => {
+  it.each(ADDRESS_THEMES)('%s still emits a declared field', (themeId) => {
     expect(render(themeId, 'address')).not.toBe(render(themeId, 'nope'));
   });
 });
@@ -542,11 +543,14 @@ describe('formatFullAddress trims every field', () => {
      * footer prints it — so this pins that the line under test is the one being
      * exercised, on every theme and both renderers.
      */
-    it.each(ALL_THEME_IDS)('%s does print the address line, so the equality is live', (themeId) => {
-      const other = padAll(themeId, false);
-      other.basics.location = { ...CLEAN, address: '9 Elsewhere Road' };
+    it.each(ADDRESS_THEMES)(
+      '%s does print the address line, so the equality is live',
+      (themeId) => {
+        const other = padAll(themeId, false);
+        other.basics.location = { ...CLEAN, address: '9 Elsewhere Road' };
 
-      expect(render(other, themeId)).not.toBe(render(padAll(themeId, false), themeId));
-    });
+        expect(render(other, themeId)).not.toBe(render(padAll(themeId, false), themeId));
+      },
+    );
   });
 });

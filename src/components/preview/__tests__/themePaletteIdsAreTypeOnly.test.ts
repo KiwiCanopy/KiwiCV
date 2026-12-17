@@ -186,6 +186,7 @@ const ONE_HOP = edgesOf(THEME_PALETTE_IDS)
 const EXPECTED_ONE_HOP = [
   'src/components/preview/themeIds.ts',
   'src/components/preview/themes/oneColumn/elegant/helpers/shared/constants.ts',
+  'src/components/preview/themes/oneColumn/japanese/helpers/shared/constants.ts',
   'src/components/preview/themes/oneColumn/javascript/helpers/shared/constants.ts',
   'src/components/preview/themes/oneColumn/plain/helpers/shared/constants.ts',
   'src/components/preview/themes/oneColumn/plain2/helpers/shared/constants.ts',
@@ -200,7 +201,7 @@ const EXPECTED_ONE_HOP = [
 ];
 
 describe('themePaletteIds.ts stays erasable', () => {
-  it('imports the twelve palette id modules and themeIds.ts, and nothing else', () => {
+  it('imports the palette id modules and themeIds.ts, and nothing else', () => {
     expect(ONE_HOP).toEqual(EXPECTED_ONE_HOP);
   });
 

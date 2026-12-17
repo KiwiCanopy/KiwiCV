@@ -3,9 +3,9 @@ import { type ResumeData } from '@/types/resume';
 import { type AITargetKey, parseAITarget } from '@/utils/aiTarget';
 
 /**
- * Every string the CV holds outside `meta` and the cover letter (its body and its
- * `recipient`): what "in your CV" means for a keyword. The letter and its
- * addressee can be copied from the job ad, which would vouch for the ad's own keywords.
+ * Every string the CV holds outside `meta`, the cover letter (its body and its
+ * `recipient`) and the Japanese form's motivation: what "in your CV" means for a
+ * keyword. Those are written for one employer and can be copied from the job ad, which would vouch for the ad's own keywords.
  */
 export const cvText = (resume: ResumeData): string => {
   const strings: string[] = [];
@@ -14,7 +14,12 @@ export const cvText = (resume: ResumeData): string => {
     else if (Array.isArray(value)) value.forEach(walk);
     else if (value && typeof value === 'object') Object.values(value).forEach(walk);
   };
-  const { meta: _meta, coverLetter: _coverLetter, ...content } = resume;
+  const {
+    meta: _meta,
+    coverLetter: _coverLetter,
+    japaneseForm: _japaneseForm,
+    ...content
+  } = resume;
   walk(content);
   return strings.join('\n');
 };

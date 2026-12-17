@@ -1,5 +1,6 @@
 import type { ThemeId } from '@/components/preview/themeIds';
 import type { ElegantPaletteId } from '@/components/preview/themes/oneColumn/elegant/helpers/shared/constants';
+import type { JapanesePaletteId } from '@/components/preview/themes/oneColumn/japanese/helpers/shared/constants';
 import type { JavaScriptPaletteId } from '@/components/preview/themes/oneColumn/javascript/helpers/shared/constants';
 import type { Plain2PaletteId } from '@/components/preview/themes/oneColumn/plain2/helpers/shared/constants';
 import type { PlainPaletteId } from '@/components/preview/themes/oneColumn/plain/helpers/shared/constants';
@@ -65,11 +66,14 @@ import type { SwissGridPaletteId } from '@/components/preview/themes/twoColumn/s
 type PaletteIdMap = {
   elegant: ElegantPaletteId;
   foggy: FoggyPaletteId;
+  japanese_set: JapanesePaletteId;
   javascript: JavaScriptPaletteId;
   lunar: LunarPaletteId;
   misty: MistyPaletteId;
   plain: PlainPaletteId;
   plain2: Plain2PaletteId;
+  rirekisho: JapanesePaletteId;
+  shokumu_keirekisho: JapanesePaletteId;
   skyline: SkylinePaletteId;
   soft: SoftPaletteId;
   stackoverflow: StackoverflowPaletteId;

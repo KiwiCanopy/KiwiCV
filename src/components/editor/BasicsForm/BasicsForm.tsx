@@ -1,5 +1,6 @@
 import { BasicsFormField } from '@/components/editor/BasicsForm/BasicsFormField';
 import { BasicsFormTextArea } from '@/components/editor/BasicsForm/BasicsFormTextArea';
+import { JapaneseFormFields } from '@/components/editor/BasicsForm/JapaneseFormFields';
 import { useBasicsForm } from '@/components/editor/BasicsForm/useBasicsForm';
 import { DesignTabBadge } from '@/components/ui/DesignTabBadge';
 import { PhotoEditor } from '@/components/ui/PhotoEditor';
@@ -260,6 +261,8 @@ export function BasicsForm({ variant = 'nested', defaultCollapsed = true }: Basi
               </div>
             </div>
           </fieldset>
+
+          <JapaneseFormFields />
         </div>
       </div>
     </Section>

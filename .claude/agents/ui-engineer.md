@@ -26,7 +26,7 @@ language and one component library, so a "design spec" that is not a diff is was
 
 ## Stack
 
-React **19.2**, TypeScript **6.0**, Tailwind **4.3**, Vite **8.2**, Zustand **5**, Radix primitives,
+React **19**, TypeScript **6**, Tailwind **4**, Vite **8**, Zustand **5**, Radix primitives,
 shadcn-style primitives in `src/components/ui/`, `@dnd-kit` for reordering, `react-router-dom`.
 No Vue, no Angular, no react-pdf.
 

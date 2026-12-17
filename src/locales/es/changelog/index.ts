@@ -64,8 +64,10 @@ import { v_005_002_000 } from './v_005_002_000';
 import { v_005_002_001 } from './v_005_002_001';
 import { v_005_003_000 } from './v_005_003_000';
 import { v_005_003_001 } from './v_005_003_001';
+import { v_005_004_000 } from './v_005_004_000';
 
 export const changelog_entries: Translations['changelog']['entries'] = {
+  v_005_004_000,
   v_005_003_001,
   v_005_003_000,
   v_005_002_001,

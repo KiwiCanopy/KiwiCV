@@ -157,6 +157,8 @@ export const editor: Translations['editor'] = {
     contact_phone: '其他联系电话',
     contact_postal_code: '其他联系地址邮编',
     gender: '性别（可选）',
+    gender_female: '女',
+    gender_male: '男',
     hint: '只有日式模板会显示这些信息。空白字段会被省略，此处内容不会发送给 AI，也不会发送到公开的 GitHub 仓库。',
     motivation: '求职动机与个人优势',
     name_kana: '姓名假名',

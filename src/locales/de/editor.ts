@@ -165,6 +165,8 @@ export const editor: Translations['editor'] = {
     contact_phone: 'Telefon der zweiten Adresse',
     contact_postal_code: 'Postleitzahl der zweiten Adresse',
     gender: 'Geschlecht (optional)',
+    gender_female: 'Weiblich',
+    gender_male: 'Männlich',
     hint: 'Nur die japanischen Templates zeigen diese Angaben. Leere Felder werden weggelassen, und nichts davon wird an die KI oder ein öffentliches GitHub-Repository gesendet.',
     motivation: 'Motivation und Stärken',
     name_kana: 'Name in Kana',

@@ -164,6 +164,8 @@ export const editor: Translations['editor'] = {
     contact_phone: 'Telefon för den andra adressen',
     contact_postal_code: 'Postnummer för den andra adressen',
     gender: 'Kön (valfritt)',
+    gender_female: 'Kvinna',
+    gender_male: 'Man',
     hint: 'Bara de japanska mallarna visar de här uppgifterna. Tomma fält utelämnas och inget av detta skickas till AI:n eller till ett offentligt GitHub-arkiv.',
     motivation: 'Motivation och styrkor',
     name_kana: 'Namn i kana',

@@ -160,6 +160,8 @@ export const editor = {
     contact_phone: 'Phone at second address',
     contact_postal_code: 'Postal code of second address',
     gender: 'Gender (optional)',
+    gender_female: 'Female',
+    gender_male: 'Male',
     hint: 'Only the Japanese templates print these details. Empty fields are left out, and nothing here is sent to AI or to a public GitHub repository.',
     motivation: 'Motivation and strengths',
     name_kana: 'Name in kana',

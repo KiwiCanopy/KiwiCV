@@ -165,6 +165,8 @@ export const editor: Translations['editor'] = {
     contact_phone: '連絡先の電話番号',
     contact_postal_code: '連絡先の郵便番号',
     gender: '性別（任意）',
+    gender_female: '女',
+    gender_male: '男',
     hint: '「履歴書」「職務経歴書」「応募書類セット」のテンプレートにのみ表示されます。空欄の項目は省略され、ここに入力した内容が AI や公開の GitHub リポジトリに送信されることはありません。',
     motivation: '志望の動機、特技、アピールポイントなど',
     name_kana: '氏名（ふりがな）',

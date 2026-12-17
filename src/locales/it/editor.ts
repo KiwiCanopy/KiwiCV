@@ -166,6 +166,8 @@ export const editor: Translations['editor'] = {
     contact_phone: 'Telefono del secondo indirizzo',
     contact_postal_code: 'CAP del secondo indirizzo',
     gender: 'Genere (opzionale)',
+    gender_female: 'Femminile',
+    gender_male: 'Maschile',
     hint: "Solo i modelli giapponesi mostrano questi dati. I campi vuoti vengono omessi e nulla di tutto ciò viene inviato all'IA o a un repository GitHub pubblico.",
     motivation: 'Motivazione e punti di forza',
     name_kana: 'Nome in kana',

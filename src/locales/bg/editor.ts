@@ -166,6 +166,8 @@ export const editor: Translations['editor'] = {
     contact_phone: 'Телефон на втория адрес',
     contact_postal_code: 'Пощенски код на втория адрес',
     gender: 'Пол (по избор)',
+    gender_female: 'Жена',
+    gender_male: 'Мъж',
     hint: 'Само японските шаблони показват тези данни. Празните полета се пропускат и нищо оттук не се изпраща към ИИ или в публично хранилище на GitHub.',
     motivation: 'Мотивация и силни страни',
     name_kana: 'Име на кана',

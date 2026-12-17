@@ -2289,6 +2289,18 @@ const entries = [
   ],
   [
     'editor',
+    'japanese_form.gender_female',
+    'Female',
+    'Meaning of the button 女 beside the gender field, read aloud and shown on hover. In Japanese exactly 女.',
+  ],
+  [
+    'editor',
+    'japanese_form.gender_male',
+    'Male',
+    'Meaning of the button 男 beside the gender field, read aloud and shown on hover. In Japanese exactly 男.',
+  ],
+  [
+    'editor',
     'japanese_form.contact_address',
     'Second contact address',
     'Field in the Basics form of the CV editor, shown for a Japanese CV or while a Japanese template is active. A contact address other than the home address, for example a family home. Optional.',

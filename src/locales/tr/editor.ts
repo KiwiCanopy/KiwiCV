@@ -163,6 +163,8 @@ export const editor: Translations['editor'] = {
     contact_phone: 'İkinci adresin telefonu',
     contact_postal_code: 'İkinci adresin posta kodu',
     gender: 'Cinsiyet (isteğe bağlı)',
+    gender_female: 'Kadın',
+    gender_male: 'Erkek',
     hint: 'Bu bilgileri yalnızca Japon şablonları gösterir. Boş alanlar atlanır ve buradaki hiçbir şey yapay zekaya veya herkese açık bir GitHub deposuna gönderilmez.',
     motivation: 'Motivasyon ve güçlü yönler',
     name_kana: 'Kana ile ad soyad',

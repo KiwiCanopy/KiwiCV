@@ -2,6 +2,7 @@ import type { ChangeEvent } from 'react';
 
 import { BasicsFormField } from '@/components/editor/BasicsForm/BasicsFormField';
 import { BasicsFormTextArea } from '@/components/editor/BasicsForm/BasicsFormTextArea';
+import { GenderField } from '@/components/editor/BasicsForm/GenderField';
 import { isJapaneseForm, resolveThemeId } from '@/components/preview/themeIds';
 import { useEditorBreakpoints } from '@/features/dashboard/layout/EditorLayoutContext';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -55,12 +56,7 @@ export function JapaneseFormFields() {
           value={form.birthDate}
           onChange={handleChange}
         />
-        <BasicsFormField
-          label={t('editor.japanese_form.gender')}
-          name="gender"
-          value={form.gender}
-          onChange={handleChange}
-        />
+        <GenderField value={form.gender} onChange={(gender) => updateJapaneseForm({ gender })} />
         <div className="md:col-span-2">
           <BasicsFormField
             label={t('editor.japanese_form.contact_address')}

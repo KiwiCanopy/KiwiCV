@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { MemoryRouter } from 'react-router-dom';
+
 import { LanguageOnboardingModal } from '@/components/modals/LanguageOnboardingModal';
 import { locales } from '@/locales';
 import { useUIStore } from '@/store/ui/useUIStore';
@@ -22,7 +24,11 @@ describe('LanguageOnboardingModal copy', () => {
   it('falls back to English for an empty value in the previewed language', () => {
     onboarding.title = '';
     useUIStore.setState({ appLanguage: 'de', firstTimeLanguageSelected: false });
-    render(<LanguageOnboardingModal />);
+    render(
+      <MemoryRouter initialEntries={['/de']}>
+        <LanguageOnboardingModal />
+      </MemoryRouter>,
+    );
 
     expect(
       screen.getByRole('heading', { name: locales.en.welcome.onboarding_lang.title }),

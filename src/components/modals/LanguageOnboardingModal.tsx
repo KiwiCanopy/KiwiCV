@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 
 import { Button } from '@/components/ui/Button';
 import { DialogFrame, DialogFrameDescription, DialogFrameTitle } from '@/components/ui/DialogFrame';
@@ -7,21 +8,34 @@ import { BRAND_CONFIG } from '@/config/brand';
 import { type LocaleCode, locales } from '@/locales';
 import { useResumeStore } from '@/store/resume/useResumeStore';
 import { useUIStore } from '@/store/ui/useUIStore';
+import { detectBrowserLanguage } from '@/utils/language';
+import { splitLanguagePath } from '@/utils/localeRouting';
 import { lookupTranslation } from '@/utils/translationLookup';
+import { hasUntouchedContent } from '@/utils/validation';
 
 export const LanguageOnboardingModal: React.FC = () => {
-  const { appLanguage, setAppLanguage, firstTimeLanguageSelected, setFirstTimeLanguageSelected } =
-    useUIStore();
+  const { pathname } = useLocation();
+  const { setAppLanguage, firstTimeLanguageSelected, setFirstTimeLanguageSelected } = useUIStore();
   const resume = useResumeStore((state) => state.resume);
   const updateMeta = useResumeStore((state) => state.updateMeta);
 
-  const [selectedUILang, setSelectedUILang] = useState<LocaleCode>(appLanguage || 'en');
-  const [selectedCVLang, setSelectedCVLang] = useState<LocaleCode>(
-    (resume.meta.theme.locale as LocaleCode) || 'en',
-  );
+  // Only what the visitor picked here; the defaults stay derived from the URL.
+  const [pickedUILang, setPickedUILang] = useState<LocaleCode | null>(null);
+  const [pickedCVLang, setPickedCVLang] = useState<LocaleCode | null>(null);
 
   // If already selected, do not show
   if (firstTimeLanguageSelected) return null;
+
+  const browserLang = detectBrowserLanguage();
+  // A bare `/` names no language, so the dialog offers the browser's while the page stays
+  // English. Any other path decides: `/ja` is Japanese, `/dashboard` is English.
+  const defaultLang = pathname === '/' ? browserLang : splitLanguagePath(pathname).lang;
+  const storedCVLang = (resume.meta.theme.locale as LocaleCode) || 'en';
+  // A CV with any content, or whose language is no longer the detected default, keeps its own.
+  const cvLangIsDefault = storedCVLang === browserLang && hasUntouchedContent(resume);
+
+  const selectedUILang = pickedUILang ?? defaultLang;
+  const selectedCVLang = pickedCVLang ?? (cvLangIsDefault ? defaultLang : storedCVLang);
 
   // Translated against the language being previewed in the select, not the
   // stored app language — the copy follows the choice before it is committed.
@@ -61,7 +75,7 @@ export const LanguageOnboardingModal: React.FC = () => {
       closeLabel={translate('common.close_dialog')}
       maxWidth="lg"
       header={
-        <div className="flex items-start gap-4 p-5 pb-6 sm:p-6 sm:pb-6">
+        <div lang={selectedUILang} className="flex items-start gap-4 p-5 pb-6 sm:p-6 sm:pb-6">
           <div className="bg-muted border-border flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border p-2.5">
             <img
               src={BRAND_CONFIG.assets.symbol}
@@ -80,13 +94,17 @@ export const LanguageOnboardingModal: React.FC = () => {
         </div>
       }
     >
-      <form onSubmit={handleSubmit} className="flex flex-col px-5 pb-5 sm:px-6 sm:pb-6">
+      <form
+        lang={selectedUILang}
+        onSubmit={handleSubmit}
+        className="flex flex-col px-5 pb-5 sm:px-6 sm:pb-6"
+      >
         <div className="mb-6 space-y-3">
           <div className="bg-muted/50 border-border space-y-2 rounded-xl border p-4">
             <LocaleSelect
               label={tUI('ui_label')}
               value={selectedUILang}
-              onValueChange={(language) => language && setSelectedUILang(language)}
+              onValueChange={(language) => language && setPickedUILang(language)}
               className="font-medium"
             />
             <p className="text-muted-foreground text-xs leading-5">{tUI('ui_desc')}</p>
@@ -96,7 +114,7 @@ export const LanguageOnboardingModal: React.FC = () => {
             <LocaleSelect
               label={tUI('cv_label')}
               value={selectedCVLang}
-              onValueChange={(language) => language && setSelectedCVLang(language)}
+              onValueChange={(language) => language && setPickedCVLang(language)}
               className="font-medium"
             />
             <p className="text-muted-foreground text-xs leading-5">{tUI('cv_desc')}</p>

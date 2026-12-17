@@ -1,6 +1,6 @@
 # Modal & Dialog Patterns
 
-> **Last Updated: 2026-10-26**
+> **Last Updated: 2026-12-17**
 
 Split out of [UI_PATTERNS.md](UI_PATTERNS.md) on 2026-07-20 to keep both files
 under the 300-line wiki limit.
@@ -108,6 +108,13 @@ under the 300-line wiki limit.
   too; a `Popover` with `modal` would not, so do not use one under a gate. No dialog needs to
   wait for consent to avoid the freeze; `VersionUpdateModal` still waits so What's New is not
   shown behind the gate.
+- **The first-visit language dialog uses the browser's language on a bare `/` only** (owner,
+  2026-12-17). Any other path decides: `/ja` gives Japanese, `/dashboard` gives English
+  (`/en` redirects to `/`, so it counts as bare). The
+  page behind a bare `/` stays English; `RootLanguageGate` never redirects on a detected
+  language. `LanguageOnboardingModal` keeps only the visitor's own picks in state and derives
+  both defaults — never copy a default into `useState` there. The CV language follows the same
+  rule only while the CV is untouched and still in the detected language.
 - **Modular Modals**: Large modals (e.g., `GitHubSyncModal`) are modularized into sub-components for maintainability.
 - **Unified Authentication (`AuthView`)**:
   - **Pattern**: Dual-pane "Marketing Benefits" (Left) + "Action Pane" (Right) layout.

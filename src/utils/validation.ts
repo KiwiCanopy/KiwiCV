@@ -17,6 +17,7 @@ import {
   ALL_IMAGE_SHAPES,
   THEME_PARAM_DEFAULTS,
   createDefaultCoverLetter,
+  initialResumeState,
 } from '@/types/resume';
 import { isResumeDigest } from '@/utils/hash';
 import { stripImageMetadataCached } from '@/utils/imageMetadata';
@@ -72,6 +73,23 @@ export const isMeaningfullyEmpty = (
 
   return !hasContent && !hasCustomContent;
 };
+
+/** Serialized without the photo's internal id, which rehydration drops from an untouched CV. */
+const contentFingerprint = (block: unknown): string | undefined =>
+  JSON.stringify(block, (key, value) => (key === '_imageVId' ? undefined : value));
+
+/**
+ * Whether a resume still holds only what a new one ships with. Of `meta`, only the
+ * user-written section headings count; the rest is design, not content.
+ * Stricter than `isMeaningfullyEmpty`, which ignores a lone email, photo or cover letter.
+ */
+export const hasUntouchedContent = (resume: ResumeData): boolean =>
+  Object.keys(resume.meta.theme.params?.sectionLabels ?? {}).length === 0 &&
+  (Object.keys(initialResumeState) as Array<keyof ResumeData>).every(
+    (key) =>
+      key === 'meta' ||
+      contentFingerprint(resume[key]) === contentFingerprint(initialResumeState[key]),
+  );
 
 /**
  * Cleans up JSON text from common AI artifacts like markdown code blocks and citation tags.

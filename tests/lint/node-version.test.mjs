@@ -39,6 +39,14 @@ test('.nvmrc pins a node major, and nothing restates a different one', () => {
   }
 });
 
+test('@types/node describes the node major that .nvmrc pins', () => {
+  // Newer types would typecheck an API the pinned runtime does not have.
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const range = pkg.devDependencies['@types/node'];
+  const typed = Number.parseInt(range.replace(/^\D*/, ''), 10);
+  assert.equal(typed, requiredMajor(), `@types/node is ${range}; move it together with .nvmrc`);
+});
+
 test('the preinstall hook runs the checker', () => {
   // The wiring, not the helper. A checker nothing invokes is decoration, and
   // deleting the script entry is the likeliest way for this to rot.

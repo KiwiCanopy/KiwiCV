@@ -53,6 +53,7 @@ const EXPORT_TAB_ICON_PNG =
 export const generateThemedHTML = async (
   resume: ResumeData,
   tabTitle?: string,
+  { withPlaceholders = true }: { withPlaceholders?: boolean } = {},
 ): Promise<string> => {
   const container = document.createElement('div');
   container.style.position = 'absolute';
@@ -62,7 +63,7 @@ export const generateThemedHTML = async (
   const root = createRoot(container);
 
   return new Promise<string>((resolve) => {
-    root.render(<ResumeHTML data={resume} />);
+    root.render(<ResumeHTML data={resume} withPlaceholders={withPlaceholders} />);
 
     // Wait for React to render and its effects to settle, then read the markup.
     //

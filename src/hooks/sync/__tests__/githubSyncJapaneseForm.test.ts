@@ -49,6 +49,7 @@ const params = (variant: SyncParams['variant'], themeId = 'rirekisho'): SyncPara
 });
 
 const blankForm = expect.objectContaining({ japaneseForm: createDefaultJapaneseForm() });
+const NO_SAMPLE = { withPlaceholders: false };
 const pushedHtml = () => {
   const files = github.pushExport.mock.calls[0][3] as { path: string; content: string }[];
   return files.find(({ path }) => path === 'index.html')?.content;
@@ -70,9 +71,9 @@ describe('Japanese form details in a GitHub export', () => {
     github.getRepo.mockResolvedValueOnce(repo);
     await performGitHubSync(params('full'), { repo: 'me/cv' });
     expect(vi.mocked(buildExportArtifacts)).toHaveBeenCalledWith(
-      expect.objectContaining({ resume: blankForm }),
+      expect.objectContaining({ resume: blankForm, withPlaceholders: false }),
     );
-    expect(vi.mocked(generateThemedHTML)).toHaveBeenCalledWith(blankForm, 'CV');
+    expect(vi.mocked(generateThemedHTML)).toHaveBeenCalledWith(blankForm, 'CV', NO_SAMPLE);
     expect(pushedHtml()).toBe('<p>public</p>');
   });
 
@@ -84,7 +85,11 @@ describe('Japanese form details in a GitHub export', () => {
 
   it('a hosted page leaves them out even while the repo is private', async () => {
     await performGitHubSync(params('hosting'), { repo: 'me/cv' });
-    expect(vi.mocked(generateThemedHTML)).toHaveBeenCalledWith(blankForm, expect.any(String));
+    expect(vi.mocked(generateThemedHTML)).toHaveBeenCalledWith(
+      blankForm,
+      expect.any(String),
+      NO_SAMPLE,
+    );
     expect(github.pushFile.mock.calls[0][3]).toBe('<p>public</p>');
   });
 

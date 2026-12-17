@@ -91,6 +91,8 @@ export const performGitHubSync = async (
       // Japanese form details such as the birth date stay out of PDF and HTML alike.
       const publicResume = withoutJapaneseForm(resume);
       const hasFormDetails = publicResume !== resume;
+      // Without them the CV may count as empty, and the sample person would be published.
+      const withPlaceholders = !hasFormDetails;
       const repoPdf =
         artifacts.pdf &&
         !isPrivateRepo &&
@@ -104,6 +106,7 @@ export const performGitHubSync = async (
                 projectName: backupFileName,
                 formats: { html: false },
                 signature: null,
+                withPlaceholders,
               })
             ).pdf
           : artifacts.pdf;
@@ -128,7 +131,7 @@ export const performGitHubSync = async (
       if (artifacts.html) {
         const html =
           !isPrivateRepo && hasFormDetails
-            ? await generateThemedHTML(publicResume, cleanFolderName)
+            ? await generateThemedHTML(publicResume, cleanFolderName, { withPlaceholders })
             : artifacts.html;
         filesToPush.push({ path: 'index.html', content: html });
       }
@@ -165,7 +168,10 @@ export const performGitHubSync = async (
       const publicResume = withoutJapaneseForm(resume);
       const reusableHtml = publicResume === resume ? params.artifacts?.html : null;
       const html =
-        reusableHtml ?? (await generateThemedHTML(publicResume, getProjectFilename(resume)));
+        reusableHtml ??
+        (await generateThemedHTML(publicResume, getProjectFilename(resume), {
+          withPlaceholders: publicResume === resume,
+        }));
       const hostingPath = normalizeHostingPath(resume.meta.export.hostingPath);
       await gh.pushFile(
         owner,

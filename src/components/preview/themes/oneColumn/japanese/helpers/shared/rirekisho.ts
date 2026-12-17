@@ -61,6 +61,8 @@ const note = (content: string, align?: FormRow['align']): FormRow => ({
 
 /** A postgraduate course is completed (修了), not graduated from (卒業). */
 const POSTGRADUATE_DEGREE = /修士|博士|\b(?:master(?:'?s)?|doctor(?:ate)?|ph\.?\s?d)\b/i;
+/** Case-sensitive, so a lowercase word never reads as a degree. */
+const MASTER_ABBREVIATION = /\b(?:M\.?\s?(?:A|S|B\.?A|Sc|Eng|Ed|Phil)|LL\.?M)\b/;
 const POSTGRADUATE_SCHOOL = '大学院';
 
 const educationRows = (items: ResumeData['education'], today: Date): FormRow[] =>
@@ -68,17 +70,20 @@ const educationRows = (items: ResumeData['education'], today: Date): FormRow[] =
     const school = [text(item.institution), text(item.area)].filter(Boolean).join('\u3000');
     const degree = text(item.studyType);
     if (!school && !degree) return [];
-    const isPostgraduate = POSTGRADUATE_DEGREE.test(degree) || school.includes(POSTGRADUATE_SCHOOL);
+    const label = school || degree;
+    const isPostgraduate =
+      POSTGRADUATE_DEGREE.test(degree) ||
+      MASTER_ABBREVIATION.test(degree) ||
+      school.includes(POSTGRADUATE_SCHOOL);
+    const withDegree = school && degree ? `${school}（${degree}）` : '';
     // Undated says nothing about whether it ended, so the form claims neither.
-    if (!item.startDate && !item.endDate) return [note(degree ? `${school}（${degree}）` : school)];
+    if (!item.startDate && !item.endDate) return [note(withDegree || label)];
     if (isFuture(item.startDate, today)) {
-      return [row(item.startDate, `${school}\u3000${FORM_TEXT.enrolling}`)];
+      return [row(item.startDate, `${label}\u3000${FORM_TEXT.enrolling}`)];
     }
     // A full-width bracket carries its own trailing space.
-    const closing = degree ? `${school}（${degree}）` : `${school}\u3000`;
-    const rows = item.startDate
-      ? [row(item.startDate, `${school}\u3000${FORM_TEXT.enrolled}`)]
-      : [];
+    const closing = withDegree || `${label}\u3000`;
+    const rows = item.startDate ? [row(item.startDate, `${label}\u3000${FORM_TEXT.enrolled}`)] : [];
     switch (endState(item.endDate, today)) {
       case 'ongoing':
         return [...rows, note(`${closing}${FORM_TEXT.studying}`)];
@@ -129,29 +134,44 @@ const employments = (items: ResumeData['work']): Employment[] => {
 
 /**
  * Two rows per employer, as the form expects, in date order even where jobs
- * overlap. The reason for leaving is never supplied: 一身上の都合 is a
+ * overlap, with what lies ahead after 現在に至る. The reason for leaving is never supplied: 一身上の都合 is a
  * statement only the user can make.
  */
 const workRows = (items: ResumeData['work'], today: Date): FormRow[] => {
   let isEmployed = false;
   const rows = employments(items).flatMap(({ company, startDate, endDate }) => {
-    const entry = (date: string, event: string) => ({
+    const entry = (date: string, event: string, isAhead = false) => ({
       date,
+      isAhead,
       row: row(date, `${company}\u3000${event}`),
     });
-    if (!startDate && !endDate) return [{ date: '', row: note(company) }];
-    if (isFuture(startDate, today)) return [entry(startDate, FORM_TEXT.joining)];
+    if (!startDate && !endDate) return [{ date: '', isAhead: false, row: note(company) }];
+    if (isFuture(startDate, today)) return [entry(startDate, FORM_TEXT.joining, true)];
     const state = endState(endDate, today);
     if (state === 'ongoing') isEmployed = true;
     return [
       ...(startDate ? [entry(startDate, FORM_TEXT.joined)] : []),
       ...(state === 'ongoing'
         ? []
-        : [entry(endDate, state === 'future' ? FORM_TEXT.leaving : FORM_TEXT.left)]),
+        : [
+            {
+              ...entry(
+                endDate,
+                state === 'future' ? FORM_TEXT.leaving : FORM_TEXT.left,
+                state === 'future',
+              ),
+              // A bare end year sorts as January, ahead of a joining row later that year.
+              date: startDate ? laterEnd(startDate, endDate) : endDate,
+            },
+          ]),
     ];
   });
-  const sorted = sortOldestFirst(rows, ({ date }) => date).map((item) => item.row);
-  return isEmployed ? [...sorted, note(FORM_TEXT.toPresent)] : sorted;
+  const sorted = sortOldestFirst(rows, ({ date }) => date);
+  return [
+    ...sorted.filter(({ isAhead }) => !isAhead).map((item) => item.row),
+    ...(isEmployed ? [note(FORM_TEXT.toPresent)] : []),
+    ...sorted.filter(({ isAhead }) => isAhead).map((item) => item.row),
+  ];
 };
 
 const licenceRows = (items: ResumeData['certificates']): FormRow[] =>
@@ -192,7 +212,7 @@ export const japaneseAddress = (data: ResumeData): string => {
     return formatFullAddress(location, cvLocale);
   }
   // Tokyo is both: 東京都 as the prefecture and 東京, or 東京都千代田区, as the city.
-  const isCityInRegion = region.startsWith(city);
+  const isCityInRegion = city === region || (region === '東京都' && city === '東京');
   const isRegionInCity = !isCityInRegion && city.startsWith(region);
   const place = `${isRegionInCity ? '' : region}${isCityInRegion ? '' : city}${address}`;
   return [withPostalMark(location?.postalCode), place].filter(Boolean).join('\u3000');

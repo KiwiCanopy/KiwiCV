@@ -92,6 +92,43 @@ describe('rirekisho', () => {
     );
   });
 
+  it('reads bare years without inventing a resignation or an impossible order', () => {
+    const data = resume();
+    data.education = [];
+    const jobs = (...spans: [string, string, string][]) => {
+      data.work = spans.map(([name, startDate, endDate]) => ({
+        ...data.work[0],
+        name,
+        startDate,
+        endDate,
+      }));
+      return texts(buildRirekisho(data, TODAY).history).slice(1, -1);
+    };
+    expect(jobs(['A社', '2018', '2020'], ['A社', '2020', ''])).toEqual(['A社　入社', '現在に至る']);
+    expect(jobs(['A社', '2020-04', '2020'])).toEqual(['A社　入社', 'A社　退職']);
+    expect(jobs(['A社', '2018', '2020'], ['B社', '2020-04', ''])).toEqual([
+      'A社　入社',
+      'A社　退職',
+      'B社　入社',
+      '現在に至る',
+    ]);
+    expect(jobs(['A社', '2018-04', '2026'])).toEqual(['A社　入社', 'A社　退職予定']);
+  });
+
+  it('places what lies ahead after the present', () => {
+    const data = resume();
+    data.education = [];
+    data.work = [
+      { ...data.work[0], name: 'A社', startDate: '2018-04', endDate: '' },
+      { ...data.work[0], name: 'B社', startDate: '2027-04', endDate: '' },
+    ];
+    expect(texts(buildRirekisho(data, TODAY).history).slice(1, -1)).toEqual([
+      'A社　入社',
+      '現在に至る',
+      'B社　入社予定',
+    ]);
+  });
+
   it('keeps overlapping jobs in date order', () => {
     const data = resume();
     const job = (name: string, startDate: string, endDate: string) => ({
@@ -115,6 +152,15 @@ describe('rirekisho', () => {
     expect(closing('St. Joseph Design College', 'Bachelor')).toMatch(/卒業$/);
     expect(closing('サンプル大学', 'Ph.D.')).toMatch(/修了$/);
     expect(closing('サンプル大学大学院', '')).toMatch(/修了$/);
+    for (const degree of ['MBA', 'MSc', 'M.Sc.', 'M.A.', 'MEng']) {
+      expect(closing('サンプル大学', degree)).toMatch(/修了$/);
+    }
+    expect(closing('サンプル大学', 'B.A.')).toMatch(/卒業$/);
+    data.education = [{ ...data.education[0], institution: '', area: '', studyType: '学士' }];
+    expect(texts(buildRirekisho(data, TODAY).history).slice(1, 3)).toEqual([
+      '学士　入学',
+      '学士　卒業',
+    ]);
   });
 
   it('prints one postal mark and one prefecture, and leaves a Latin address spaced', () => {
@@ -131,6 +177,9 @@ describe('rirekisho', () => {
         postalCode: '〒100-0005',
       }),
     ).toBe('〒100-0005　東京都千代田区丸の内1-1');
+    expect(
+      address({ region: '大阪府', city: '大阪', address: '北区梅田1-1', postalCode: '530-0001' }),
+    ).toBe('〒530-0001　大阪府大阪北区梅田1-1');
     expect(address({ region: 'Tokyo', city: 'Shibuya', address: '1-2-3 Jingumae' })).not.toContain(
       'TokyoShibuya',
     );

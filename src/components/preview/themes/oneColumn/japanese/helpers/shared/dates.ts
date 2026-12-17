@@ -53,12 +53,14 @@ export const isFuture = (value: string, today: Date): boolean => {
   return !!date && monthIndex(date) > monthIndex(toFormDate(today));
 };
 
-/** Whether `start` is no later than the month after `end`: no gap between two entries. */
+/** Whether `start` is no later than the month after `end`; without both months, the year decides. */
 export const follows = (end: string, start: string): boolean => {
   if (isOngoingEndDate(end)) return true;
   const from = parseFormDate(end);
   const to = parseFormDate(start);
-  return !!from?.month && !!to?.month && monthIndex(to) - monthIndex(from) <= 1;
+  if (!from || !to) return false;
+  if (!from.month || !to.month) return Number(to.year) <= Number(from.year);
+  return monthIndex(to) - monthIndex(from) <= 1;
 };
 
 /** The later of two end dates; an ongoing one is the latest there is. */
@@ -70,8 +72,13 @@ export const laterEnd = (a: string, b: string): string => {
 
 export type EndState = 'ongoing' | 'future' | 'past';
 
-/** Where an end date lies against the current month; the same month counts as past. */
+/**
+ * Where an end date lies against the current month. The same month counts as
+ * past; the current year without a month does not, as it may still lie ahead.
+ */
 export const endState = (end: string, today: Date): EndState => {
   if (isOngoingEndDate(end)) return 'ongoing';
-  return isFuture(end, today) ? 'future' : 'past';
+  const date = parseFormDate(end);
+  const isOpenYear = !!date && !date.month && Number(date.year) === today.getFullYear();
+  return isOpenYear || isFuture(end, today) ? 'future' : 'past';
 };

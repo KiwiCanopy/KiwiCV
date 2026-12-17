@@ -7,9 +7,11 @@ import { generateJSONWithPlaceholders } from '@/utils/placeholder-fallback';
 interface ResumeHTMLProps {
   data: ResumeData;
   headingTag?: 'h1' | 'h2' | 'div';
+  /** Fill an empty CV with the sample person. Default on. */
+  withPlaceholders?: boolean;
 }
 
-export const ResumeHTML = ({ data, headingTag }: ResumeHTMLProps) => {
+export const ResumeHTML = ({ data, headingTag, withPlaceholders = true }: ResumeHTMLProps) => {
   // ⚠️ No `cvLocale` here on purpose. `useTranslation` builds one from
   // `getThemeTranslations`, so its `addressSchema` is always `{ mode: 'default' }`
   // and its `boldHeader*` always `undefined`. Passing it down made it a decoy
@@ -27,7 +29,7 @@ export const ResumeHTML = ({ data, headingTag }: ResumeHTMLProps) => {
   const { HTMLComponent } = getThemeMeta(themeId);
 
   // Enrich data with placeholders if empty
-  const enrichedData = generateJSONWithPlaceholders(data, tCV);
+  const enrichedData = withPlaceholders ? generateJSONWithPlaceholders(data, tCV) : data;
 
   // The CV's language, not the UI's: CSS `text-transform: uppercase` follows
   // `lang`, and Turkish uppercases `i` to `İ`.

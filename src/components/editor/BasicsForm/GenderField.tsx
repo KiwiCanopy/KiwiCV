@@ -46,7 +46,7 @@ export function GenderField({ value, onChange }: GenderFieldProps) {
                   'focus-visible:ring-ring h-8 w-8 rounded-md border text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none',
                   isSelected
                     ? 'border-primary-strong bg-primary/10 text-foreground font-semibold'
-                    : 'border-input bg-card text-muted-foreground hover:bg-muted hover:text-foreground',
+                    : 'border-input bg-card text-muted-foreground hover:bg-hover-step hover:text-foreground',
                 )}
               >
                 {answer}

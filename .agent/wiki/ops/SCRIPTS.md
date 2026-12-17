@@ -165,7 +165,9 @@ Creates a versioned snapshot of the current resume data model.
 - **Command**: `npm run check-licenses`.
 - **Purpose**: Rebuilds production dependency notices in
   `src/assets/licenses.json`. KiwiCV's own entry gets its copyright line from
-  the script itself: the AGPL `LICENSE` has none for the checker to extract.
+  the script itself: the AGPL `LICENSE` has none for the checker to extract. Its
+  licence comes from `package.json`, since the checker reports every `private`
+  package as `UNLICENSED`.
 - **Requirement**: Its `license-checker-rseidelsohn` command runs via `npx`, so
   the package registry must be reachable when it is not cached.
 

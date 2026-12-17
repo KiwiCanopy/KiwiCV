@@ -1,3 +1,4 @@
+import { DEFAULT_THEME } from '@/components/preview/themeIds';
 import type { SectionKey } from '@/utils/layout/constants';
 import type { CustomSectionToken } from '@/utils/layout/customSections';
 
@@ -561,7 +562,7 @@ export const initialResumeState: Required<ResumeData> = {
   meta: {
     version: __APP_VERSION__,
     theme: {
-      name: 'lunar',
+      name: DEFAULT_THEME,
       locale: 'en',
       // ⚠️ Spread, not a literal: a second copy of the defaults here is exactly
       // the two-copy drift. See `THEME_PARAM_DEFAULTS`.

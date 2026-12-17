@@ -7,7 +7,12 @@ import {
   getThemeMeta,
   paletteNameKey,
 } from '@/components/preview/ThemeRegistry';
-import { THEME_CV_LANGUAGE, isThemeOffered, resolveThemeId } from '@/components/preview/themeIds';
+import {
+  DEFAULT_THEME,
+  THEME_CV_LANGUAGE,
+  isThemeOffered,
+  resolveThemeId,
+} from '@/components/preview/themeIds';
 import { PageContainer } from '@/components/ui/PageContainer';
 import { DesignDisclosure } from '@/features/dashboard/design/DesignDisclosure';
 import { AddressSchemaEditor } from '@/features/dashboard/design/helpers/AddressSchemaEditor';
@@ -31,7 +36,7 @@ export function DesignTab() {
   const resume = useResumeStore((state) => state.resume);
   const updateMeta = useResumeStore((state) => state.updateMeta);
 
-  const currentTheme = resume.meta.theme.name || 'lunar';
+  const currentTheme = resume.meta.theme.name || DEFAULT_THEME;
   const themeMeta = useMemo(() => getThemeMeta(currentTheme), [currentTheme]);
   const [layoutFilter, setLayoutFilter] = useState<'one-column' | 'two-column'>(
     themeMeta.layout || 'two-column',

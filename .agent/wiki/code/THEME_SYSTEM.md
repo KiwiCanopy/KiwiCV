@@ -373,7 +373,8 @@ because some ask for one. There is no export switch: the theme is the choice.
   CV language changes, `withCvLanguage` moves the template too, filled CV or not, but
   only while it is still the old language's starting one in its default colours. A
   template the user chose or recoloured stays. Set the CV language through
-  `useSetCvLanguage`, which also announces the change.
+  `useSetCvLanguage`, which also announces the change; only the first-visit dialog calls
+  `withCvLanguage` directly, as a CV nobody has seen yet needs no notice.
 - **One model, two renderers.** `helpers/shared/{rirekisho,keireki}.ts` turn a CV
   into rows and text; the HTML sheet and the Typst module only lay them out. Put a
   new rule in the model, never in one renderer.

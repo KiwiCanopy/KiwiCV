@@ -1,3 +1,4 @@
+import { DEFAULT_THEME } from '@/components/preview/themeIds';
 import type {
   AddressFieldKey,
   AddressSchemaConfig,
@@ -1164,7 +1165,7 @@ export const sanitizeResumeData = (
     meta: {
       version: '1.0.0',
       theme: {
-        name: 'lunar',
+        name: DEFAULT_THEME as string,
         locale: 'en',
         params: THEME_PARAM_DEFAULTS,
       },

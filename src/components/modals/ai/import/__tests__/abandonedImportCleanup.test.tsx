@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { useAIImportJob } from '@/components/modals/ai/import/useAIImportJob';
+import { useResumeStore } from '@/store/resume/useResumeStore';
 import { useFlowStore } from '@/store/ui/useFlowStore';
+import { initialResumeState } from '@/types/resume';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -45,13 +47,13 @@ const setStatus = vi.fn();
 const setIsUpgradeModalOpen = vi.fn();
 const setRefusedMode = vi.fn();
 
-const mount = () =>
+const mount = (sourceLanguage = 'en') =>
   renderHook(() =>
     useAIImportJob({
       extractedDocxImage: null,
       isTranslationEnabled: false,
       needsUpgrade: false,
-      sourceLanguage: 'en',
+      sourceLanguage,
       sourceLanguageOther: '',
       targetLanguage: 'en',
       setErrorMessage: vi.fn(),
@@ -180,5 +182,27 @@ describe('what the import shows when a run ends', () => {
     await advance(2_100);
 
     expect(lastStatus()).toBe('success');
+  });
+
+  it.each([
+    ['ja', 'en', 'lunar', 'japanese_set'],
+    ['en', 'ja', 'japanese_set', 'lunar'],
+  ])('a CV imported in %s moves the template with the language', async (to, from, name, next) => {
+    const { meta } = structuredClone(initialResumeState);
+    useResumeStore.setState({
+      resume: {
+        ...structuredClone(initialResumeState),
+        meta: { ...meta, theme: { ...meta.theme, locale: from, name } },
+      },
+    });
+    const { result } = mount(to);
+    await start(result);
+
+    pollRow = { status: 'completed', result: { basics: { name: 'Jane Doe' } } };
+    await advance(2_100);
+
+    const { resume } = useResumeStore.getState();
+    expect(resume.basics.name).toBe('Jane Doe');
+    expect(resume.meta.theme).toMatchObject({ locale: to, name: next });
   });
 });

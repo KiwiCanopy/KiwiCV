@@ -9,7 +9,9 @@ import { type AIStatus } from '@/components/modals/ai/template/statusTypes';
 import { AI_PAYWALL_CODES } from '@/constants/ai';
 import { useAIJobRun } from '@/hooks/useAIJobRun';
 import { useAuth } from '@/hooks/useAuth';
+import { useSetCvLanguage } from '@/hooks/useSetCvLanguage';
 import { useTranslation } from '@/hooks/useTranslation';
+import type { LocaleCode } from '@/locales';
 import { ANALYTICS_EVENTS, analytics } from '@/services/analytics';
 import { useResumeStore } from '@/store/resume/useResumeStore';
 import { useFlowStore } from '@/store/ui/useFlowStore';
@@ -60,6 +62,7 @@ export function useAIImportJob({
   const { t, language } = useTranslation();
   const { session, refreshProfile, isPremium } = useAuth();
   const setResume = useResumeStore((state) => state.setResume);
+  const setCvLanguage = useSetCvLanguage();
   const addToast = useToastStore((state) => state.addToast);
   const fileContent = useFlowStore((state) => state.import.fileContent);
   const fileType = useFlowStore((state) => state.import.fileType);
@@ -205,7 +208,6 @@ export function useAIImportJob({
                 currentResume.meta.theme.params) ||
                 {}),
             },
-            locale: resumeLocale,
           },
         };
 
@@ -213,6 +215,8 @@ export function useAIImportJob({
           clearAI: true,
           silent: true,
         });
+        // After the import, so the template can follow the language.
+        setCvLanguage(resumeLocale as LocaleCode);
 
         setStatus('success');
         addToast(t('ai.import_success'), 'success');

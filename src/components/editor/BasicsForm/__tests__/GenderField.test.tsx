@@ -34,7 +34,7 @@ it('shows a typed answer as chosen before its button is tapped', async () => {
   render(<Harness />);
   const male = screen.getByRole('button', { name: /男/ });
 
-  await user.type(screen.getByRole('textbox'), '男');
+  await user.type(screen.getByRole('textbox'), '男 ');
   expect(male.getAttribute('aria-pressed')).toBe('true');
   expect(screen.getByRole('group', { name: /./ }).contains(male)).toBe(true);
 });

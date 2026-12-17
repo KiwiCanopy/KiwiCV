@@ -53,14 +53,33 @@ export const isFuture = (value: string, today: Date): boolean => {
   return !!date && monthIndex(date) > monthIndex(toFormDate(today));
 };
 
-/** Whether `start` is no later than the month after `end`, or the year after it without both months. */
+interface Span {
+  startDate: string;
+  endDate: string;
+}
+
+/** The latest month a date can mean: a bare year runs to December. */
+const lastMonthIndex = (date: FormDate): number =>
+  Number(date.year) * 12 + Number(date.month || 12);
+
+/** Whether `start` can be no later than the month after `end`, as far as the known months allow. */
 export const follows = (end: string, start: string): boolean => {
   if (isOngoingEndDate(end)) return true;
   const from = parseFormDate(end);
   const to = parseFormDate(start);
-  if (!from || !to) return false;
-  if (!from.month || !to.month) return Number(to.year) - Number(from.year) <= 1;
-  return monthIndex(to) - monthIndex(from) <= 1;
+  return !!from && !!to && monthIndex(to) - lastMonthIndex(from) <= 1;
+};
+
+/** Whether `span` can lie between `end` and `start` and reaches the year of `start`. */
+export const bridges = (span: Span, end: string, start: string): boolean => {
+  const [from, to] = [parseFormDate(end), parseFormDate(start)];
+  const [first, last] = [parseFormDate(span.startDate), parseFormDate(span.endDate)];
+  if (!from || !to || !first || !last || (from.month && to.month)) return false;
+  return (
+    last.year === to.year &&
+    lastMonthIndex(first) >= monthIndex(from) &&
+    monthIndex(last) <= lastMonthIndex(to)
+  );
 };
 
 /** The later of two end dates; an ongoing one is the latest there is. */
@@ -96,27 +115,28 @@ export type EndState = 'ongoing' | 'future' | 'past';
 
 /**
  * Where an end date lies against the current month. The same month counts as
- * past. The current year without a month may still lie ahead, unless something
- * in `otherStarts` has begun in it, no earlier than `start`.
+ * past. The current year without a month may still lie ahead, unless one of
+ * `others` began in it after this entry did and is still running.
  */
 export const endState = (
-  { startDate, endDate: end }: { startDate: string; endDate: string },
-  otherStarts: readonly string[],
+  { startDate, endDate }: Span,
+  others: readonly Span[],
   today: Date,
 ): EndState => {
-  if (isOngoingEndDate(end)) return 'ongoing';
-  const date = parseFormDate(end);
-  const hasSuccessor = otherStarts.some((other) => {
-    const next = parseFormDate(other);
-    const from = parseFormDate(startDate);
+  if (isOngoingEndDate(endDate)) return 'ongoing';
+  if (isFuture(endDate, today)) return 'future';
+  const date = parseFormDate(endDate);
+  if (!date || date.month || Number(date.year) !== today.getFullYear()) return 'past';
+  const from = parseFormDate(startDate);
+  const hasSuccessor = others.some((other) => {
+    const next = parseFormDate(other.startDate);
     return (
       !!next &&
-      next.year === date?.year &&
-      !isFuture(other, today) &&
-      (!from || monthIndex(next) >= monthIndex(from))
+      next.year === date.year &&
+      !isFuture(other.startDate, today) &&
+      (!from || monthIndex(next) > monthIndex(from)) &&
+      (isOngoingEndDate(other.endDate) || isFuture(other.endDate, today))
     );
   });
-  const isOpenYear =
-    !!date && !date.month && Number(date.year) === today.getFullYear() && !hasSuccessor;
-  return isOpenYear || isFuture(end, today) ? 'future' : 'past';
+  return hasSuccessor ? 'past' : 'future';
 };

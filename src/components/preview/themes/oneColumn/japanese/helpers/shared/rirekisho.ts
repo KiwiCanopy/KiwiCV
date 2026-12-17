@@ -1,6 +1,7 @@
 import { FORM_TEXT } from '@/components/preview/themes/oneColumn/japanese/helpers/shared/constants';
 import {
   ageOn,
+  bridges,
   endState,
   follows,
   formatFormDate,
@@ -66,11 +67,7 @@ const POSTGRADUATE_DEGREE = /修士|博士|\b(?:master(?:'?s)?|doctor(?:ate)?|ph
 const MASTER_ABBREVIATION = /\b(?:M\.?\s?(?:A|S|[BFP]\.?A|P\.?[HP]|Sc|Eng|Ed|Phil|Res)|LL\.?M)\b/;
 const POSTGRADUATE_SCHOOL = '大学院';
 
-const educationRows = (
-  items: ResumeData['education'],
-  work: ResumeData['work'],
-  today: Date,
-): FormRow[] =>
+const educationRows = (items: ResumeData['education'], today: Date): FormRow[] =>
   sortOldestFirst(items, (item) => item.startDate || item.endDate).flatMap((item) => {
     const school = [text(item.institution), text(item.area)].filter(Boolean).join('\u3000');
     const degree = text(item.studyType);
@@ -89,10 +86,9 @@ const educationRows = (
     // A full-width bracket carries its own trailing space.
     const closing = withDegree || `${label}\u3000`;
     const rows = item.startDate ? [row(item.startDate, `${label}\u3000${FORM_TEXT.enrolled}`)] : [];
-    const otherStarts = [...items.filter((other) => other !== item), ...work].map(
-      ({ startDate }) => startDate,
-    );
-    switch (endState(item, otherStarts, today)) {
+    // Only another school proves it ended; a job may be a student's, and the form would claim a degree.
+    const others = items.filter((other) => other !== item);
+    switch (endState(item, others, today)) {
       case 'ongoing':
         return [...rows, note(`${closing}${FORM_TEXT.studying}`)];
       case 'future':
@@ -131,7 +127,16 @@ const employments = (items: ResumeData['work']): Employment[] => {
     if (!company) continue;
     const { startDate, endDate } = item;
     const previous = spans.filter((span) => span.company === company).at(-1);
-    if (previous && startDate && follows(previous.endDate, startDate)) {
+    const isUnbroken =
+      !!previous &&
+      !!startDate &&
+      follows(previous.endDate, startDate) &&
+      !items.some(
+        (other) =>
+          (text(other.name) || text(other.position)) !== company &&
+          bridges(other, previous.endDate, startDate),
+      );
+    if (isUnbroken) {
       previous.endDate = laterEnd(previous.endDate, endDate);
     } else {
       spans.push({ company, startDate, endDate });
@@ -154,14 +159,14 @@ const workRows = (items: ResumeData['work'], today: Date): FormRow[] => {
     return {
       ...span,
       startsAt: placeBareStart(span.startDate, span.endDate, ends, today),
-      state: endState(
-        span,
-        others.map(({ startDate }) => startDate),
-        today,
-      ),
+      state: endState(span, others, today),
     };
   });
-  const ordered = sortOldestFirst(placed, ({ startsAt, endDate }) => startsAt || endDate);
+  // Of two that start together, the one that ended first comes first.
+  const ordered = sortOldestFirst(
+    sortOldestFirst(placed, ({ endDate }) => endDate),
+    ({ startsAt, endDate }) => startsAt || endDate,
+  );
   const rows = ordered.flatMap(({ company, startDate, startsAt, endDate, state }) => {
     const entry = (date: string, event: string, isAhead = false) => ({
       date,
@@ -258,7 +263,7 @@ export function buildRirekisho(data: ResumeData, today = new Date()): RirekishoM
   const v = getVisibleData(data);
   const headings = meta?.theme?.params?.sectionLabels;
 
-  const education = educationRows(v.education, v.work, today);
+  const education = educationRows(v.education, today);
   const work = workRows(v.work, today);
   const history = [
     ...(education.length ? [note(headings?.education || FORM_TEXT.education, 'center')] : []),

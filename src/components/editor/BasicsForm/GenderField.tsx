@@ -38,7 +38,7 @@ export function GenderField({ value, onChange }: GenderFieldProps) {
           className="-mr-1.5 flex gap-1"
         >
           {options.map(({ answer, meaning }) => {
-            const isSelected = value === answer;
+            const isSelected = value.trim() === answer;
             const name = meaning === answer ? answer : `${answer} (${meaning})`;
             return (
               <button

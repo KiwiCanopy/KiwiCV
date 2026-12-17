@@ -134,12 +134,83 @@ describe('rirekisho', () => {
     ]);
   });
 
-  it('reads a degree ending this year as finished once a job has begun in it', () => {
+  it('claims neither an unbroken nor an ended employment the dates do not show', () => {
     const data = resume();
-    data.education = [{ ...data.education[0], startDate: '2022-04', endDate: '2026' }];
-    data.work = [{ ...data.work[0], startDate: '2024-04', endDate: '' }];
+    data.education = [];
+    const rows = (...spans: [string, string, string][]) => {
+      data.work = spans.map(([name, startDate, endDate]) => ({
+        ...data.work[0],
+        name,
+        startDate,
+        endDate,
+      }));
+      return texts(buildRirekisho(data, TODAY).history).slice(1, -1);
+    };
+    const returned = ['A社　入社', 'A社　退職', 'A社　入社', '現在に至る'];
+    expect(rows(['A社', '2018', '2025'], ['A社', '2026-10', ''])).toEqual([
+      'A社　入社',
+      'A社　退職',
+      'A社　入社予定',
+    ]);
+    expect(rows(['A社', '2015-04', '2019-01'], ['A社', '2020', ''])).toEqual(returned);
+    expect(rows(['A社', '2015', '2019'], ['A社', '2020-12', ''])).toEqual(returned);
+    expect(rows(['A社', '2015', '2019-12'], ['A社', '2020', ''])).toEqual([
+      'A社　入社',
+      '現在に至る',
+    ]);
+    // Another employer in the gap makes it a return; one alongside does not.
+    const between = rows(
+      ['A社', '2015', '2019'],
+      ['B社', '2019-04', '2020-03'],
+      ['A社', '2020', ''],
+    );
+    expect(between.filter((row) => row.startsWith('A社'))).toEqual(returned.slice(0, 3));
+    expect(
+      rows(['A社', '2015', '2019'], ['B社', '2016-04', '2020-03'], ['A社', '2020', '']),
+    ).not.toContain('A社　退職');
+
+    const leaving = (...spans: [string, string, string][]) =>
+      rows(...spans).filter((row) => /退職/.test(row));
+    // Two open ends prove nothing about each other, nor does a job already over or begun before.
+    expect(leaving(['A社', '2026-02', '2026'], ['B社', '2026-02', '2026'])).toEqual([
+      'A社　退職予定',
+      'B社　退職予定',
+    ]);
+    expect(leaving(['A社', '2018-04', '2026'], ['B社', '2026-02', '2026-03'])).toEqual([
+      'B社　退職',
+      'A社　退職予定',
+    ]);
+    expect(leaving(['A社', '2026-03', '2026'], ['B社', '2026-02', ''])).toEqual(['A社　退職予定']);
+  });
+
+  it('breaks a tie between jobs by which ended first', () => {
+    const data = resume();
+    data.education = [];
+    const job = (name: string, startDate: string, endDate: string) => ({
+      ...data.work[0],
+      name,
+      startDate,
+      endDate,
+    });
+    const rows = () => texts(buildRirekisho(data, TODAY).history).slice(1, -1);
+    data.work = [job('B社', '2020', ''), job('A社', '', '2020-06')];
+    expect(rows()).toEqual(['A社　退職', 'B社　入社', '現在に至る']);
+    // An end still ahead does not hold back a job that has begun.
+    data.work = [
+      job('C社', '2026-03', ''),
+      job('B社', '2026', ''),
+      job('A社', '2015-04', '2026-09'),
+    ];
+    expect(rows()).toEqual(['A社　入社', 'B社　入社', 'C社　入社', '現在に至る', 'A社　退職予定']);
+  });
+
+  it('reads a degree ending this year as finished only once another school has begun', () => {
+    const data = resume();
+    const degree = { ...data.education[0], startDate: '2022-04', endDate: '2026' };
+    data.education = [degree];
+    data.work = [{ ...data.work[0], startDate: '2026-01', endDate: '' }];
     expect(texts(buildRirekisho(data, TODAY).history)[2]).toMatch(/卒業見込み$/);
-    data.work = [{ ...data.work[0], startDate: '2026-04', endDate: '' }];
+    data.education = [degree, { ...degree, startDate: '2026-04', endDate: '' }];
     expect(texts(buildRirekisho(data, TODAY).history)[2]).toMatch(/卒業$/);
   });
 

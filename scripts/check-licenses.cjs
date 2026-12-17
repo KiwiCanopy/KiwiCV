@@ -23,7 +23,11 @@ try {
   // The AGPL text carries no project copyright line for the checker to extract;
   // README.md § License holds the notice.
   const own = Object.keys(licenses).find((pkg) => pkg.startsWith('kiwicv@'));
-  if (own) licenses[own].copyright = 'Copyright (C) 2026 Maikel Hajiabadi';
+  if (own) {
+    licenses[own].copyright = 'Copyright (C) 2026 Maikel Hajiabadi';
+    // The checker calls every `private` package UNLICENSED, whatever its licence.
+    licenses[own].licenses = require('../package.json').license;
+  }
 
   // Write to src/assets/licenses.json
   const targetPath = path.join(__dirname, '../src/assets/licenses.json');

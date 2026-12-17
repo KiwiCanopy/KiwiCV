@@ -7,6 +7,7 @@ import {
   isFuture,
   laterEnd,
   parseFormDate,
+  placeBareStart,
   sortOldestFirst,
   toFormDate,
 } from '@/components/preview/themes/oneColumn/japanese/helpers/shared/dates';
@@ -62,10 +63,14 @@ const note = (content: string, align?: FormRow['align']): FormRow => ({
 /** A postgraduate course is completed (修了), not graduated from (卒業). */
 const POSTGRADUATE_DEGREE = /修士|博士|\b(?:master(?:'?s)?|doctor(?:ate)?|ph\.?\s?d)\b/i;
 /** Case-sensitive, so a lowercase word never reads as a degree. */
-const MASTER_ABBREVIATION = /\b(?:M\.?\s?(?:A|S|B\.?A|Sc|Eng|Ed|Phil)|LL\.?M)\b/;
+const MASTER_ABBREVIATION = /\b(?:M\.?\s?(?:A|S|[BFP]\.?A|P\.?[HP]|Sc|Eng|Ed|Phil|Res)|LL\.?M)\b/;
 const POSTGRADUATE_SCHOOL = '大学院';
 
-const educationRows = (items: ResumeData['education'], today: Date): FormRow[] =>
+const educationRows = (
+  items: ResumeData['education'],
+  work: ResumeData['work'],
+  today: Date,
+): FormRow[] =>
   sortOldestFirst(items, (item) => item.startDate || item.endDate).flatMap((item) => {
     const school = [text(item.institution), text(item.area)].filter(Boolean).join('\u3000');
     const degree = text(item.studyType);
@@ -84,7 +89,10 @@ const educationRows = (items: ResumeData['education'], today: Date): FormRow[] =
     // A full-width bracket carries its own trailing space.
     const closing = withDegree || `${label}\u3000`;
     const rows = item.startDate ? [row(item.startDate, `${label}\u3000${FORM_TEXT.enrolled}`)] : [];
-    switch (endState(item.endDate, today)) {
+    const otherStarts = [...items.filter((other) => other !== item), ...work].map(
+      ({ startDate }) => startDate,
+    );
+    switch (endState(item, otherStarts, today)) {
       case 'ongoing':
         return [...rows, note(`${closing}${FORM_TEXT.studying}`)];
       case 'future':
@@ -139,7 +147,22 @@ const employments = (items: ResumeData['work']): Employment[] => {
  */
 const workRows = (items: ResumeData['work'], today: Date): FormRow[] => {
   let isEmployed = false;
-  const rows = employments(items).flatMap(({ company, startDate, endDate }) => {
+  const spans = employments(items);
+  const placed = spans.map((span) => {
+    const others = spans.filter((other) => other !== span);
+    const ends = others.map(({ endDate }) => endDate);
+    return {
+      ...span,
+      startsAt: placeBareStart(span.startDate, span.endDate, ends, today),
+      state: endState(
+        span,
+        others.map(({ startDate }) => startDate),
+        today,
+      ),
+    };
+  });
+  const ordered = sortOldestFirst(placed, ({ startsAt, endDate }) => startsAt || endDate);
+  const rows = ordered.flatMap(({ company, startDate, startsAt, endDate, state }) => {
     const entry = (date: string, event: string, isAhead = false) => ({
       date,
       isAhead,
@@ -147,10 +170,9 @@ const workRows = (items: ResumeData['work'], today: Date): FormRow[] => {
     });
     if (!startDate && !endDate) return [{ date: '', isAhead: false, row: note(company) }];
     if (isFuture(startDate, today)) return [entry(startDate, FORM_TEXT.joining, true)];
-    const state = endState(endDate, today);
     if (state === 'ongoing') isEmployed = true;
     return [
-      ...(startDate ? [entry(startDate, FORM_TEXT.joined)] : []),
+      ...(startDate ? [{ ...entry(startDate, FORM_TEXT.joined), date: startsAt }] : []),
       ...(state === 'ongoing'
         ? []
         : [
@@ -161,7 +183,7 @@ const workRows = (items: ResumeData['work'], today: Date): FormRow[] => {
                 state === 'future',
               ),
               // A bare end year sorts as January, ahead of a joining row later that year.
-              date: startDate ? laterEnd(startDate, endDate) : endDate,
+              date: startDate ? laterEnd(startsAt, endDate) : endDate,
             },
           ]),
     ];
@@ -236,7 +258,7 @@ export function buildRirekisho(data: ResumeData, today = new Date()): RirekishoM
   const v = getVisibleData(data);
   const headings = meta?.theme?.params?.sectionLabels;
 
-  const education = educationRows(v.education, today);
+  const education = educationRows(v.education, v.work, today);
   const work = workRows(v.work, today);
   const history = [
     ...(education.length ? [note(headings?.education || FORM_TEXT.education, 'center')] : []),

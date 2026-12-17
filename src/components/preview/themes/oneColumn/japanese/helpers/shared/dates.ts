@@ -53,13 +53,13 @@ export const isFuture = (value: string, today: Date): boolean => {
   return !!date && monthIndex(date) > monthIndex(toFormDate(today));
 };
 
-/** Whether `start` is no later than the month after `end`; without both months, the year decides. */
+/** Whether `start` is no later than the month after `end`, or the year after it without both months. */
 export const follows = (end: string, start: string): boolean => {
   if (isOngoingEndDate(end)) return true;
   const from = parseFormDate(end);
   const to = parseFormDate(start);
   if (!from || !to) return false;
-  if (!from.month || !to.month) return Number(to.year) <= Number(from.year);
+  if (!from.month || !to.month) return Number(to.year) - Number(from.year) <= 1;
   return monthIndex(to) - monthIndex(from) <= 1;
 };
 
@@ -70,15 +70,53 @@ export const laterEnd = (a: string, b: string): string => {
   return first && second && monthIndex(first) > monthIndex(second) ? a : b;
 };
 
+/**
+ * Where a bare start year sorts: with the last of `ends` known to fall in that
+ * year by now, since a new job rarely starts before the old one is left. Never
+ * past the entry's own end.
+ */
+export const placeBareStart = (
+  start: string,
+  end: string,
+  ends: readonly string[],
+  today: Date,
+): string => {
+  const from = parseFormDate(start);
+  if (!from || from.month) return start;
+  const until = parseFormDate(end);
+  return ends.reduce((latest, candidate) => {
+    const date = parseFormDate(candidate);
+    if (!date?.month || date.year !== from.year || isFuture(candidate, today)) return latest;
+    if (until?.month && monthIndex(until) < monthIndex(date)) return latest;
+    return laterEnd(latest, candidate);
+  }, start);
+};
+
 export type EndState = 'ongoing' | 'future' | 'past';
 
 /**
  * Where an end date lies against the current month. The same month counts as
- * past; the current year without a month does not, as it may still lie ahead.
+ * past. The current year without a month may still lie ahead, unless something
+ * in `otherStarts` has begun in it, no earlier than `start`.
  */
-export const endState = (end: string, today: Date): EndState => {
+export const endState = (
+  { startDate, endDate: end }: { startDate: string; endDate: string },
+  otherStarts: readonly string[],
+  today: Date,
+): EndState => {
   if (isOngoingEndDate(end)) return 'ongoing';
   const date = parseFormDate(end);
-  const isOpenYear = !!date && !date.month && Number(date.year) === today.getFullYear();
+  const hasSuccessor = otherStarts.some((other) => {
+    const next = parseFormDate(other);
+    const from = parseFormDate(startDate);
+    return (
+      !!next &&
+      next.year === date?.year &&
+      !isFuture(other, today) &&
+      (!from || monthIndex(next) >= monthIndex(from))
+    );
+  });
+  const isOpenYear =
+    !!date && !date.month && Number(date.year) === today.getFullYear() && !hasSuccessor;
   return isOpenYear || isFuture(end, today) ? 'future' : 'past';
 };

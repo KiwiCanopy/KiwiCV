@@ -113,6 +113,34 @@ describe('rirekisho', () => {
       '現在に至る',
     ]);
     expect(jobs(['A社', '2018-04', '2026'])).toEqual(['A社　入社', 'A社　退職予定']);
+    expect(jobs(['A社', '2015', '2019'], ['A社', '2020', ''])).toEqual(['A社　入社', '現在に至る']);
+    const moved = ['A社　入社', 'A社　退職', 'B社　入社', '現在に至る'];
+    // This year's end is behind once the next job has begun, whichever is listed first.
+    expect(jobs(['A社', '2018-04', '2026'], ['B社', '2026-03', ''])).toEqual(moved);
+    expect(jobs(['B社', '2026', ''], ['A社', '2018-04', '2026'])).toEqual(moved);
+    expect(jobs(['A社', '2018-04', '2026'], ['B社', '2026-10', ''])).toEqual([
+      'A社　入社',
+      'A社　退職予定',
+      'B社　入社予定',
+    ]);
+    // A bare start year follows the end that falls in it, but not past its own end.
+    expect(jobs(['B社', '2020', ''], ['A社', '2015-04', '2020-03'])).toEqual(moved);
+    expect(jobs(['B社', '2020', ''], ['A社', '2020-01', '2020-03'])).toEqual(moved);
+    expect(jobs(['A社', '2015-04', '2020-09'], ['B社', '2020', '2020-02'])).toEqual([
+      'A社　入社',
+      'B社　入社',
+      'B社　退職',
+      'A社　退職',
+    ]);
+  });
+
+  it('reads a degree ending this year as finished once a job has begun in it', () => {
+    const data = resume();
+    data.education = [{ ...data.education[0], startDate: '2022-04', endDate: '2026' }];
+    data.work = [{ ...data.work[0], startDate: '2024-04', endDate: '' }];
+    expect(texts(buildRirekisho(data, TODAY).history)[2]).toMatch(/卒業見込み$/);
+    data.work = [{ ...data.work[0], startDate: '2026-04', endDate: '' }];
+    expect(texts(buildRirekisho(data, TODAY).history)[2]).toMatch(/卒業$/);
   });
 
   it('places what lies ahead after the present', () => {
@@ -152,7 +180,7 @@ describe('rirekisho', () => {
     expect(closing('St. Joseph Design College', 'Bachelor')).toMatch(/卒業$/);
     expect(closing('サンプル大学', 'Ph.D.')).toMatch(/修了$/);
     expect(closing('サンプル大学大学院', '')).toMatch(/修了$/);
-    for (const degree of ['MBA', 'MSc', 'M.Sc.', 'M.A.', 'MEng']) {
+    for (const degree of ['MBA', 'MSc', 'M.Sc.', 'M.A.', 'MEng', 'MFA', 'MPH', 'MPA', 'MRes']) {
       expect(closing('サンプル大学', degree)).toMatch(/修了$/);
     }
     expect(closing('サンプル大学', 'B.A.')).toMatch(/卒業$/);

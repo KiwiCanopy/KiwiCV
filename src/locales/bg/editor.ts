@@ -270,6 +270,8 @@ export const editor: Translations['editor'] = {
     help_label: 'Относно езика на твоето CV',
     help_settings:
       'Това задава езика за автоматично генерираните заглавия, дати и форматиране в автобиографията.',
+    template_switched:
+      'Шаблонът е сменен на „{{template}}“. Можеш да избереш друг в раздела Дизайн.',
     title: 'Език',
   },
   sections: {

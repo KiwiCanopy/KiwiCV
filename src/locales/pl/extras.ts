@@ -81,8 +81,7 @@ export const extras: Translations['extras'] = {
     },
     pdf_guide: {
       font_size: 'Rozmiar czcionki',
-      font_size_desc:
-        'Dostosuj rozmiar czcionki w zakładce Projektowanie, aby zoptymalizować miejsce.',
+      font_size_desc: 'Dostosuj rozmiar czcionki w zakładce Wygląd, aby zoptymalizować miejsce.',
       intro:
         'Renderowanie PDF jest złożone. Eksperymentuj z poniższymi funkcjami, aż dokument będzie idealny:',
       rearrange_sections: 'Zmień kolejność',

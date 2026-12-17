@@ -269,6 +269,8 @@ export const editor: Translations['editor'] = {
     help_label: 'À propos de la langue de ton CV',
     help_settings:
       'Cela définit la langue pour les en-têtes, les dates et le formatage générés automatiquement dans le CV.',
+    template_switched:
+      "Modèle remplacé par « {{template}} ». Tu peux en choisir un autre dans l'onglet Design.",
     title: 'Langue',
   },
   sections: {

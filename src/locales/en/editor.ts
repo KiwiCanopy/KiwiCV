@@ -263,6 +263,8 @@ export const editor = {
     help_label: 'About the language of your CV',
     help_settings:
       'This sets the language for automatic generated headings, dates and formatting in the generated CV.',
+    template_switched:
+      'Template changed to “{{template}}”. You can pick another one in the Design tab.',
     title: 'Language',
   },
   sections: {

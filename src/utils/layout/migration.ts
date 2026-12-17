@@ -41,29 +41,16 @@ export const migrateLayoutMetadata = (
       order.oneColumn = getDefaultOneColumnLayout(newThemeName);
     }
   } else if (!fromTwoCol && toTwoCol) {
-    // 1-col → 2-col: Use existing twoColumn order if complete, otherwise use defaults
-    const order = updated.content.order;
+    // 1-col → 2-col: keep the arrangement the CV had; sections added since then
+    // were never placed in it, so normalizing appends them.
+    const { twoColumn } = updated.content.order;
     const hasExistingTwoColumnLayout =
-      (order.twoColumn.main?.length || 0) > 0 || (order.twoColumn.sidebar?.length || 0) > 0;
-
-    if (hasExistingTwoColumnLayout) {
-      // Check if the current layout is missing any visible sections
-      const errors = validateLayoutMetadata(updated, data);
-      if (errors.length > 0) {
-        order.twoColumn = normalizeTwoColumnLayout(
-          getDefaultTwoColumnLayout(newThemeName),
-          data,
-          updated,
-        );
-      }
-    } else {
-      // No layout at all, use defaults
-      order.twoColumn = normalizeTwoColumnLayout(
-        getDefaultTwoColumnLayout(newThemeName),
-        data,
-        updated,
-      );
-    }
+      (twoColumn.main?.length || 0) > 0 || (twoColumn.sidebar?.length || 0) > 0;
+    const layout = hasExistingTwoColumnLayout ? twoColumn : getDefaultTwoColumnLayout(newThemeName);
+    updated.content.order.twoColumn = {
+      ...twoColumn,
+      ...normalizeTwoColumnLayout(layout, data, updated),
+    };
   }
 
   return updated;

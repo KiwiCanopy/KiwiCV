@@ -271,6 +271,8 @@ export const editor: Translations['editor'] = {
     help_label: 'Informazioni sulla lingua del tuo CV',
     help_settings:
       'Imposta la lingua per le intestazioni, le date e la formattazione generate automaticamente nel CV.',
+    template_switched:
+      'Modello cambiato in «{{template}}». Puoi sceglierne un altro nella scheda Design.',
     title: 'Lingua',
   },
   sections: {

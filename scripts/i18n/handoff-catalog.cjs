@@ -403,6 +403,24 @@ const entries = [
   ],
   [
     'editor',
+    'hints.change_in_design_tab',
+    'Change column in Design Tab',
+    'Label of the control that opens the Design tab to move a section to the other column. Name the tab exactly as dashboard.design does.',
+  ],
+  [
+    'extras',
+    'howto.pdf_guide.font_size_desc',
+    'Adjust the font size in the Design tab to optimize how your content fits on the pages.',
+    'Tip in the PDF guide. Name the Design tab exactly as dashboard.design does.',
+  ],
+  [
+    'editor',
+    'resume_language.template_switched',
+    'Template changed to “{{template}}”. You can pick another one in the Design tab.',
+    'Short notice after the CV language was changed to or from Japanese and the CV template changed with it. {{template}} is a template name such as Lunar or the Japanese Application Set; keep it in quotes so it needs no declension. Name the Design tab exactly as dashboard.design does.',
+  ],
+  [
+    'editor',
     'import_hint.question',
     'Already have a CV?',
     'Quiet one-line hint above an empty CV in the editor, shown only until the CV holds any content: "<question> <action>", where the action is a link that opens the import dialog. Informal register; take the word for CV from editor strings in this locale',

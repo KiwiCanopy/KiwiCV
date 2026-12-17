@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { useAIGeneration } from '@/components/modals/ai/edit/useAIGeneration';
 import { useResumeStore } from '@/store/resume/useResumeStore';
+import { initialResumeState } from '@/types/resume';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -120,6 +121,21 @@ describe('a whole-CV reorg run whose skills came back empty', () => {
 
     expect(applyReorgSuggestion).toHaveBeenCalledWith('skills', skills);
     expect(acceptReorg).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['a restructured', { isReorg: true, skills: [{ name: 'A', _sourceVIds: ['s1'] }] }],
+    ['a plain', { isReorg: false }],
+  ])('%s translation sets the CV language and its template', async (_label, result) => {
+    useResumeStore.setState({ resume: structuredClone(initialResumeState) });
+    await runTo(
+      { isNoOp: false, work: WORK, ...result },
+      { translateToAnotherLanguage: true, targetLang: 'ja' as never },
+    );
+    expect(useResumeStore.getState().resume.meta.theme).toMatchObject({
+      locale: 'ja',
+      name: 'japanese_set',
+    });
   });
 
   /** Skills the server did not flag never reach the reorg path, whatever they hold. */

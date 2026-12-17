@@ -8,6 +8,7 @@ import { BRAND_CONFIG } from '@/config/brand';
 import { type LocaleCode, locales } from '@/locales';
 import { useResumeStore } from '@/store/resume/useResumeStore';
 import { useUIStore } from '@/store/ui/useUIStore';
+import { withCvLanguage } from '@/utils/cvLanguage';
 import { detectBrowserLanguage } from '@/utils/language';
 import { splitLanguagePath } from '@/utils/localeRouting';
 import { lookupTranslation } from '@/utils/translationLookup';
@@ -53,12 +54,7 @@ export const LanguageOnboardingModal: React.FC = () => {
     // 1. Save UI language
     setAppLanguage(selectedUILang);
     // 2. Save CV language
-    updateMeta({
-      theme: {
-        ...resume.meta.theme,
-        locale: selectedCVLang,
-      },
-    });
+    updateMeta({ theme: withCvLanguage(resume.meta.theme, selectedCVLang) });
     // 3. Mark onboarding selection as complete
     setFirstTimeLanguageSelected(true);
   };

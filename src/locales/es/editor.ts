@@ -270,6 +270,8 @@ export const editor: Translations['editor'] = {
     help_label: 'Acerca del idioma de tu CV',
     help_settings:
       'Esto establece el idioma de los encabezados, las fechas y el formato generados automáticamente en el CV.',
+    template_switched:
+      'La plantilla ha cambiado a «{{template}}». Puedes elegir otra en la pestaña Diseño.',
     title: 'Idioma',
   },
   sections: {

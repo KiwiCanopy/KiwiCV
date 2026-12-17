@@ -143,7 +143,7 @@ export const editor: Translations['editor'] = {
     website: 'Strona',
   },
   hints: {
-    change_in_design_tab: 'Zmień kolumnę w zakładce Projekt',
+    change_in_design_tab: 'Zmień kolumnę w zakładce Wygląd',
     leave_empty_for_present: 'Pozostaw puste dla wpisów w toku.',
     main_column_only:
       'W układach dwukolumnowych wyświetlane tylko wtedy, gdy odpowiednia sekcja znajduje się w kolumnie głównej.',
@@ -269,6 +269,7 @@ export const editor: Translations['editor'] = {
     help_label: 'O języku Twojego CV',
     help_settings:
       'Ustawia język automatycznie generowanych nagłówków, dat i formatowania w generowanym CV.',
+    template_switched: 'Szablon zmieniono na „{{template}}”. Inny możesz wybrać w zakładce Wygląd.',
     title: 'Język',
   },
   sections: {

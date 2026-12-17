@@ -268,6 +268,8 @@ export const editor: Translations['editor'] = {
     help_label: '履歴書の言語について',
     help_settings:
       'これは、生成されたCVの自動生成された見出し、日付、および書式の言語を設定します。',
+    template_switched:
+      'テンプレートを「{{template}}」に変更しました。デザインタブで別のテンプレートを選べます。',
     title: '言語',
   },
   sections: {

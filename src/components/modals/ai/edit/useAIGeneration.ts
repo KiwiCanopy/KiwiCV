@@ -9,6 +9,7 @@ import {
 } from '@/components/modals/ai/template/statusTypes';
 import { AI_JOB_STAGE_COVER_LETTER, AI_PAYWALL_CODES } from '@/constants/ai';
 import { useAIJobRun } from '@/hooks/useAIJobRun';
+import { useSetCvLanguage } from '@/hooks/useSetCvLanguage';
 import { type LocaleCode } from '@/locales';
 import { useResumeStore } from '@/store/resume/useResumeStore';
 import { type AIPromptMode } from '@/store/ui/useFlowStore';
@@ -81,7 +82,7 @@ export const useAIGeneration = ({
   const applyAISuggestion = useResumeStore((state) => state.applyAISuggestion);
   const applyReorgSuggestion = useResumeStore((state) => state.applyReorgSuggestion);
   const acceptReorg = useResumeStore((state) => state.acceptReorg);
-  const updateMeta = useResumeStore((state) => state.updateMeta);
+  const setCvLanguage = useSetCvLanguage();
   const updateCoverLetter = useResumeStore((state) => state.updateCoverLetter);
   const stampCoverLetter = useResumeStore((state) => state.stampCoverLetter);
 
@@ -183,7 +184,6 @@ export const useAIGeneration = ({
           : null,
     );
 
-    const data = useResumeStore.getState().resume;
     const { type, sectionKey: targetSectionKey } = parseAITarget(activeTarget);
 
     // Prepare instructions
@@ -253,12 +253,7 @@ export const useAIGeneration = ({
           }
 
           if (isTranslation) {
-            updateMeta({
-              theme: {
-                ...data.meta.theme,
-                locale: targetLang,
-              },
-            });
+            setCvLanguage(targetLang);
           }
         } else if (applicable.items) {
           applyReorgSuggestion(targetSectionKey, applicable.items);
@@ -272,12 +267,7 @@ export const useAIGeneration = ({
         });
 
         if (isTranslation) {
-          updateMeta({
-            theme: {
-              ...data.meta.theme,
-              locale: targetLang,
-            },
-          });
+          setCvLanguage(targetLang);
         }
         setStatus('success');
       }

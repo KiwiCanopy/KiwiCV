@@ -270,6 +270,8 @@ export const editor: Translations['editor'] = {
     help_label: 'Über die Sprache deines Lebenslaufs',
     help_settings:
       'Dies legt die Sprache für automatisch generierte Überschriften, Daten und Formatierungen im generierten Lebenslauf fest.',
+    template_switched:
+      'Template auf „{{template}}“ umgestellt. Im Design-Tab kannst du ein anderes wählen.',
     title: 'Sprache',
   },
   sections: {

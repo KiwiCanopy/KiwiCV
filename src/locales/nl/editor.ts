@@ -270,6 +270,8 @@ export const editor: Translations['editor'] = {
     help_label: 'Over de taal van je CV',
     help_settings:
       'Dit stelt de taal in voor automatisch gegenereerde koppen, datums en opmaak in de gegenereerde CV.',
+    template_switched:
+      'Sjabloon gewijzigd in ‘{{template}}’. Je kunt een ander kiezen in het tabblad Ontwerp.',
     title: 'Taal',
   },
   sections: {

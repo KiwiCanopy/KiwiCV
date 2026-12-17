@@ -5,6 +5,7 @@ import { InfoBox } from '@/components/ui/InfoBox';
 import { LocaleSelect } from '@/components/ui/LocaleSelect';
 import { Section } from '@/components/ui/Section';
 import { useCloudRestorePrompt } from '@/hooks/useCloudRestorePrompt';
+import { useSetCvLanguage } from '@/hooks/useSetCvLanguage';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useTranslationInvite } from '@/hooks/useTranslationInvite';
 import { LANGUAGES, type LocaleCode } from '@/locales';
@@ -33,7 +34,7 @@ export function ResumeLanguageSelector({
 }: ResumeLanguageSelectorProps) {
   const { t, cvLanguage } = useTranslation();
   const resume = useResumeStore((state) => state.resume);
-  const updateMeta = useResumeStore((state) => state.updateMeta);
+  const setCvLanguage = useSetCvLanguage();
   const { checkAndRestoreLocale } = useCloudRestorePrompt();
   const { inviteToTranslate, modals: translationInviteModals } = useTranslationInvite();
   const confirm = useConfirmStore((state) => state.confirm);
@@ -54,12 +55,7 @@ export function ResumeLanguageSelector({
       });
 
       // 1. Always update the local state first for UI responsiveness
-      updateMeta({
-        theme: {
-          ...resume.meta.theme,
-          locale: newLocale as LocaleCode,
-        },
-      });
+      setCvLanguage(newLocale as LocaleCode);
 
       // 2. Check for backups in the new language across all cloud services.
       //    Discovery costs a round trip per connected provider and per backup
@@ -127,7 +123,7 @@ export function ResumeLanguageSelector({
         setIsLoading(false);
       }
     },
-    [currentLocale, updateMeta, resume, checkAndRestoreLocale, inviteToTranslate, confirm, t],
+    [currentLocale, setCvLanguage, resume, checkAndRestoreLocale, inviteToTranslate, confirm, t],
   );
 
   const modal = (

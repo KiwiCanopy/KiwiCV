@@ -268,6 +268,7 @@ export const editor: Translations['editor'] = {
     help_label: 'Про мову твого резюме',
     help_settings:
       'Це встановлює мову для автоматично згенерованих заголовків, дат та форматування у створеному резюме.',
+    template_switched: 'Шаблон змінено на «{{template}}». Інший можна вибрати на вкладці «Дизайн».',
     title: 'Мова',
   },
   sections: {

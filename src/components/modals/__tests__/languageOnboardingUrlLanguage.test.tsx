@@ -87,6 +87,12 @@ describe('LanguageOnboardingModal on a first visit', () => {
     expect(cvLocale()).toBe(lang);
   });
 
+  it('starts a Japanese CV with the Japanese set', () => {
+    openAt('/ja');
+    submit();
+    expect(useResumeStore.getState().resume.meta.theme.name).toBe('japanese_set');
+  });
+
   it('offers the browser language on a bare / over an English page', () => {
     openAt('/');
 

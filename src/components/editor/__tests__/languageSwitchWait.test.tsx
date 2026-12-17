@@ -72,6 +72,14 @@ describe('resume language switch, while the cloud check runs', () => {
     expect(useResumeStore.getState().resume.meta.theme?.locale).toBe('de');
   });
 
+  it('moves the template with the language', () => {
+    checkAndRestoreLocale.mockReturnValue(deferred<typeof NOTHING_FOUND>().promise);
+    render(<ResumeLanguageSelector variant="compact" />);
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'ja' } });
+    expect(useResumeStore.getState().resume.meta.theme.name).toBe('japanese_set');
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'en' } });
+  });
+
   it('shows no dialog when the check answers inside the grace period', async () => {
     // Two things make this non-vacuous. The check has to consume real time
     // rather than a microtask, or it clears the timer before that timer could

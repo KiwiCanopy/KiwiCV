@@ -1,3 +1,4 @@
+import { startingTheme } from '@/components/preview/themeIds';
 import { type ResumeStore } from '@/store/resume/types';
 import { applySectionPlacement, sanitizePageBreaks } from '@/store/resume/utils';
 import { useImportWarningsStore } from '@/store/ui/useImportWarningsStore';
@@ -67,6 +68,7 @@ const getInitialState = () => {
       theme: {
         ...initialResumeState.meta.theme,
         locale: detectedLang,
+        name: startingTheme(detectedLang),
       },
     },
   };

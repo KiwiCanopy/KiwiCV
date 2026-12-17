@@ -267,6 +267,8 @@ export const editor: Translations['editor'] = {
     help_label: 'Özgeçmişinin dili hakkında',
     help_settings:
       'Bu, oluşturulan özgeçmişteki otomatik olarak oluşturulan başlıkların, tarihlerin ve biçimlendirmenin dilini ayarlar.',
+    template_switched:
+      'Şablon “{{template}}” olarak değiştirildi. Tasarım sekmesinden başka bir tane seçebilirsin.',
     title: 'Dil',
   },
   sections: {

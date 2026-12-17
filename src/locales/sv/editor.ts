@@ -268,6 +268,8 @@ export const editor: Translations['editor'] = {
     help_label: 'Om språket för ditt CV',
     help_settings:
       'Detta ställer in språket för automatiskt genererade rubriker, datum och formatering i ditt genererade CV.',
+    template_switched:
+      'Mallen har ändrats till ”{{template}}”. Du kan välja en annan i designfliken.',
     title: 'Språk',
   },
   sections: {

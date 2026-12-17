@@ -259,6 +259,7 @@ export const editor: Translations['editor'] = {
     help: '这将设置生成的简历中自动生成的标题、日期和格式的语言。这与应用程序 UI 语言无关。',
     help_label: '关于简历语言',
     help_settings: '这将设置生成的简历中自动生成的标题、日期和格式的语言。',
+    template_switched: '模板已更改为“{{template}}”。你可以在设计标签页中选择其他模板。',
     title: '语言',
   },
   sections: {

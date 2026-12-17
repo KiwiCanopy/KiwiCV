@@ -369,6 +369,11 @@ because some ask for one. There is no export switch: the theme is the choice.
 - **Offered by CV language, not app language.** `THEME_CV_LANGUAGE` and
   `isThemeOffered` (`themeIds.ts`) gate the picker. The active theme always stays
   listed, or a CV switched to another language could not see what it uses.
+- **A Japanese CV starts with the set** (owner, 2026-12-17): `startingTheme`. When the
+  CV language changes, `withCvLanguage` moves the template too, filled CV or not, but
+  only while it is still the old language's starting one in its default colours. A
+  template the user chose or recoloured stays. Set the CV language through
+  `useSetCvLanguage`, which also announces the change.
 - **One model, two renderers.** `helpers/shared/{rirekisho,keireki}.ts` turn a CV
   into rows and text; the HTML sheet and the Typst module only lay them out. Put a
   new rule in the model, never in one renderer.

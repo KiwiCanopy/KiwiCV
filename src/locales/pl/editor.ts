@@ -269,6 +269,8 @@ export const editor: Translations['editor'] = {
     help_label: 'O języku Twojego CV',
     help_settings:
       'Ustawia język automatycznie generowanych nagłówków, dat i formatowania w generowanym CV.',
+    template_switched:
+      'Szablon zmieniono na „{{template}}”. Inny możesz wybrać w zakładce Projekt.',
     title: 'Język',
   },
   sections: {

@@ -403,6 +403,12 @@ const entries = [
   ],
   [
     'editor',
+    'resume_language.template_switched',
+    'Template changed to “{{template}}”. You can pick another one in the Design tab.',
+    'Short notice after the CV language was changed to or from Japanese and the CV template changed with it. {{template}} is a template name such as Lunar or the Japanese Application Set; keep it in quotes so it needs no declension. Name the Design tab as in change_in_design_tab.',
+  ],
+  [
+    'editor',
     'import_hint.question',
     'Already have a CV?',
     'Quiet one-line hint above an empty CV in the editor, shown only until the CV holds any content: "<question> <action>", where the action is a link that opens the import dialog. Informal register; take the word for CV from editor strings in this locale',

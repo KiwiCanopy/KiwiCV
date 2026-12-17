@@ -183,6 +183,10 @@ export type TwoColumnThemeId = {
  */
 export const DEFAULT_THEME: ThemeId = 'lunar';
 
+/** The theme a CV starts with. Employers in Japan usually ask for both documents of the set. */
+export const startingTheme = (cvLanguage: string | undefined): ThemeId =>
+  cvLanguage === 'ja' ? 'japanese_set' : DEFAULT_THEME;
+
 /**
  * Narrows a stored or imported theme name to a known id.
  *

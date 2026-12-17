@@ -62,6 +62,30 @@ describe('changing the CV language', () => {
     expect(main.indexOf('education')).toBeLessThan(main.indexOf('work'));
   });
 
+  it('still prints a section added while the CV was Japanese', () => {
+    const { resume, updateMeta } = useResumeStore.getState();
+    updateMeta({
+      content: {
+        ...resume.meta.content,
+        order: {
+          oneColumn: [],
+          twoColumn: { main: ['work'], sidebar: [], sidebarPosition: 'right' },
+        },
+      },
+    });
+    switchTo('ja');
+    useResumeStore.setState((state) => ({
+      resume: {
+        ...state.resume,
+        awards: [{ title: 'Prize', date: '', awarder: '', summary: '', visible: true }] as never,
+      },
+    }));
+    switchTo('de');
+    const { twoColumn } = useResumeStore.getState().resume.meta.content.order;
+    expect([...twoColumn.main, ...twoColumn.sidebar]).toEqual(['work', 'awards']);
+    expect(twoColumn.sidebarPosition).toBe('right');
+  });
+
   it.each([
     ['another template', { name: 'timeless' }, 'ja'],
     ['a recoloured one', { palette: 'ocean' }, 'ja'],
